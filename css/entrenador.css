@@ -473,3 +473,74 @@ body.theme-light .tp .c.diana { background: var(--oro); }
 @media (min-width: 761px) { .banda:empty { display: block; visibility: hidden; min-height: 50px; margin-top: 10px; padding: 0; } }
 .banda.guia { background: transparent; color: var(--paper-muted); padding-left: 0; }
 .banda.guia .linea { font-size: 17px; }
+
+/* =====================================================================
+   Revisión de la mesa (14 mejoras)
+   ===================================================================== */
+/* «No lo sé» */
+.btn.nose { background: #fff; color: var(--paper-muted); border: 2px solid #b9cfe2; box-shadow: 0 4px 0 #b9cfe2; font-size: 17px; padding: 10px 16px; }
+.btn.nose:hover { border-color: #4aa8ff; color: var(--paper-ink); }
+.btn.nose[hidden] { display: none; }
+/* Borde blanco: sabe dónde está */
+.tp .c.pos { box-shadow: inset 0 0 0 2.5px #fff, inset 0 -3px 0 rgba(0,0,0,.18); }
+.tp .c.pos.dom { box-shadow: 0 0 0 2px #fff, inset 0 -3px 0 rgba(0,0,0,.18); z-index: 1; }
+body.theme-light .tp .c.pos { box-shadow: inset 0 0 0 2.5px #13304a; }
+body.theme-light .tp .c.pos.dom { box-shadow: 0 0 0 2px #13304a; }
+.tp.chica .c.pos { box-shadow: inset 0 0 0 1.5px #fff; }
+.banda .festejo.borde { background: #fff; color: #0b2236; }
+/* Metal / no metal: botones */
+.fam-b.met i { border-radius: 50%; }
+/* Lantánidos y actínidos plegados cuando no sale ninguno */
+.franja-f { display: none; }
+.tp.sin-f:not(.sin-et) { grid-template-rows: 22px repeat(7, var(--c)) 6px calc(var(--c) * .5) 0; }
+.tp.sin-f .c[style*="grid-area:10/"], .tp.sin-f .c[style*="grid-area:11/"] { display: none; }
+.tp.sin-f:not(.sin-et) .franja-f { display: grid; place-items: center; font-size: 15px; color: var(--muted); border: 1.5px dashed var(--line); border-radius: 8px; line-height: 1; white-space: nowrap; overflow: hidden; }
+.tp.sin-f.movil { grid-template-rows: 0 repeat(7, var(--c)) 4px calc(var(--c) * .9) 0; }
+.tp.sin-f.movil .franja-f { display: grid; place-items: center; font-size: 12px; color: var(--muted); border: 1px dashed var(--line); border-radius: 6px; white-space: nowrap; overflow: hidden; }
+/* Lupa del móvil */
+.marco-tabla { position: relative; }
+.lupa { position: absolute; left: 50%; transform: translateX(-50%); z-index: 8; background: var(--panel); border: 1px solid var(--line); border-radius: 18px; box-shadow: 0 10px 30px rgba(0,0,0,.45); padding: 10px 10px 8px; width: 250px; }
+.lupa[hidden] { display: none; }
+.lupa { top: calc(100% + 6px); }
+.lp-rej { display: grid; grid-template-columns: repeat(3, 70px); grid-auto-rows: 70px; gap: 6px; justify-content: center; }
+.lp-c { position: relative; border: 0; border-radius: 12px; background: #1d4a72; color: #0b2236; font: 600 28px/1 'Fredoka', system-ui, sans-serif; display: grid; place-items: center; box-shadow: inset 0 -3px 0 rgba(0,0,0,.18); cursor: pointer; }
+.lp-c small { position: absolute; bottom: 4px; left: 0; right: 0; font-size: 12px; font-weight: 500; color: #b5d3ec; }
+.lp-c.dom small, .lp-c.sol small { color: #0b2236; }
+.lp-c.lv1 { background: #255982; } .lp-c.lv2 { background: #2d6996; }
+.lp-c.dom { background: var(--fc); }
+.lp-c.fuera { background: transparent; box-shadow: inset 0 0 0 1.5px #24577f; }
+.lp-c.elegida { background: #fff; box-shadow: 0 0 0 4px var(--accent); }
+.lp-c.elegida small { color: #0b2236; }
+.lp-v { display: block; }
+.lupa p { margin: 8px 4px 0; font-size: 13px; color: var(--muted); text-align: center; line-height: 1.25; }
+.lp-x { position: absolute; top: -12px; right: -12px; width: 34px; height: 34px; border-radius: 50%; border: 1px solid var(--line); background: var(--panel); color: var(--text); font-size: 16px; }
+body.theme-light .lp-c { background: #c9dbea; }
+body.theme-light .lp-c.fuera { background: transparent; box-shadow: inset 0 0 0 1.5px #c3d6e7; }
+body.theme-light .lp-c small { color: #13304a; }
+body.theme-light .lp-c.elegida, body.theme-light .lp-c.dom { background: var(--fc); }
+body.theme-light .lp-c.elegida { background: #fff; }
+/* Clase: tabla a todo el ancho; la columna del «por qué» solo al destapar */
+.en-clase .centro:not(.destapado) { grid-template-columns: minmax(0, 1fr); }
+.en-clase .centro:not(.destapado) .porque-m { display: none; }
+/* Hoja: elegir secciones */
+.seg { display: inline-flex; background: var(--hundido); border: 1px solid var(--line); border-radius: 999px; padding: 3px; gap: 2px; }
+.seg button { border: 0; background: none; color: var(--text); font: 500 16px Fredoka, system-ui, sans-serif; padding: 7px 14px; border-radius: 999px; }
+.seg button.on { background: var(--accent); color: var(--accent-ink); font-weight: 600; }
+/* Hoja: que todo quepa en un A4 */
+.tm { --tc: 9mm; grid-template-columns: 5mm repeat(18, var(--tc)); grid-template-rows: 4mm repeat(7, var(--tc)) 2mm repeat(2, var(--tc)); }
+.a4.sol .tm { --tc: 6.6mm; }
+.a4.sol .tm-c.pide b { font-size: 9pt; }
+.a4.sol .tm-c.pide small { font-size: 5.5pt; }
+.a4.sol .tm-c.ref b { font-size: 8pt; }
+.a4.sol .sol-mod h3 { margin: 2mm 0 1mm; }
+.a4 h3 { margin: 4mm 0 1.5mm; }
+.a4-lista, .a4-lista.cols4 { columns: 3; column-gap: 7mm; }
+.a4-lista li { height: 7.6mm; font-size: 10.5pt; }
+/* Móvil: familias en dos columnas y «Siguiente» a todo el ancho */
+@media (max-width: 760px) {
+  .familias-bot { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; flex: 1 1 100%; }
+  .fam-b { justify-content: flex-start; padding: 7px 10px; font-size: 14.5px; line-height: 1.15; text-align: left; }
+  .fila-preg .btn { flex: 1 1 100%; }
+  .fila-preg .btn.nose { flex: 0 1 auto; }
+  .fila-preg:has(.respuesta:not([hidden])) .btn.pri { flex: 1 1 auto; }
+}

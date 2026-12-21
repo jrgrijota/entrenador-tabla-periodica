@@ -5,10 +5,13 @@
   var $ = function (id) { return document.getElementById(id); };
   var TP = window.TP, E = window.ELEMENTOS, A = window.APP;
   var LETRAS = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
-  var op = { n: 24, ab: true, sol: true, ref: true, codigo: '' };
+  // sec: todo (tabla muda + listas) · tabla (solo la tabla muda, para el examen) · listas (solo símbolos y nombres)
+  var op = { n: 24, ab: true, sol: true, ref: true, codigo: '', sec: 'todo' };
+  var SECS = [['todo', 'Todo'], ['tabla', 'Solo tabla muda'], ['listas', 'Solo listas']];
   (function () {
     var q = new URLSearchParams(location.search);
     if (q.get('n')) op.n = Math.max(12, Math.min(36, Math.round(+q.get('n') / 6) * 6 || 24));
+    if (['todo', 'tabla', 'listas'].indexOf(q.get('sec')) >= 0) op.sec = q.get('sec');
     if (/^[A-Z]{4}$/i.test(q.get('codigo') || '')) op.codigo = q.get('codigo').toUpperCase();
   })();
   function nuevoCodigo() { var s = ''; for (var i = 0; i < 4; i++) s += LETRAS[Math.floor(Math.random() * LETRAS.length)]; return s; }
@@ -27,11 +30,13 @@
     var lista = barajar(el, r), res = [];
     for (var m = 0; m < (op.ab ? 2 : 1); m++) {
       var desde = lista.length >= 2 * op.n ? m * op.n : 0, base = desde ? lista.slice(desde) : barajar(el, r);
-      var usa = base.slice(0, Math.min(op.n, base.length)), n3 = Math.max(1, Math.floor(usa.length / 3));
-      if (usa.length >= op.n) n3 = k;
-      var cas = usa.slice(0, n3).sort(function (a, b) { return a - b; }), sim = usa.slice(n3, 2 * n3), nom = usa.slice(2 * n3, 3 * n3);
+      var usa = base.slice(0, Math.min(op.n, base.length)), L = usa.length, nc, ns;
+      if (op.sec === 'tabla') { nc = L; ns = 0; }
+      else if (op.sec === 'listas') { nc = 0; ns = Math.ceil(L / 2); }
+      else { nc = usa.length >= op.n ? k : Math.max(1, Math.floor(L / 3)); ns = nc; }
+      var cas = usa.slice(0, nc).sort(function (a, b) { return a - b; }), sim = usa.slice(nc, nc + ns), nom = usa.slice(nc + ns, op.sec === 'todo' ? nc + 2 * ns : L);
       var pedidos = {}; usa.forEach(function (z) { pedidos[z] = 1; });
-      var refs = op.ref ? [1, 2, 3, 11, 19, 6, 8, 10, 18, 26, 29, 36].filter(function (z) { return !pedidos[z]; }).slice(0, 8) : [];
+      var refs = op.ref && cas.length ? [1, 2, 3, 11, 19, 6, 8, 10, 18, 26, 29, 36].filter(function (z) { return !pedidos[z]; }).slice(0, 8) : [];
       res.push({ letra: 'AB'[m], cas: cas, sim: sim, nom: nom, refs: refs });
     }
     return res;
@@ -55,28 +60,33 @@
   }
   function pagina(mo) {
     var h = '<div class="a4">' + cabecera(mo, 'La tabla periódica') + '<div class="a4-alumno"><span>Nombre:</span><span>Curso:</span><span>Fecha:</span></div>';
+    var k = 0;
     if (mo.cas.length) {
-      h += '<h3>1. Escribe en cada casilla numerada el símbolo de su elemento y, en la lista, su nombre.</h3>' + tablaMuda(mo, false);
+      h += '<h3>' + (++k) + '. Escribe en cada casilla numerada el símbolo de su elemento y, en la lista, su nombre.</h3>' + tablaMuda(mo, false);
       h += '<ol class="a4-lista cols3">' + mo.cas.map(function (z, i) { return '<li><span class="n">' + (i + 1) + '.</span><span class="linea"></span></li>'; }).join('') + '</ol>';
     }
-    if (mo.sim.length) h += '<h3>2. Escribe el símbolo de estos elementos.</h3><ol class="a4-lista cols4">' + mo.sim.map(function (z, i) { return '<li><span class="n">' + (i + 1) + '.</span>' + E[z - 1].n + ' <span class="linea corta"></span></li>'; }).join('') + '</ol>';
-    if (mo.nom.length) h += '<h3>3. Escribe el nombre de estos elementos.</h3><ol class="a4-lista cols4">' + mo.nom.map(function (z, i) { return '<li><span class="n">' + (i + 1) + '.</span><b>' + E[z - 1].s + '</b> <span class="linea"></span></li>'; }).join('') + '</ol>';
+    if (mo.sim.length) h += '<h3>' + (++k) + '. Escribe el símbolo de estos elementos.</h3><ol class="a4-lista cols4">' + mo.sim.map(function (z, i) { return '<li><span class="n">' + (i + 1) + '.</span>' + E[z - 1].n + ' <span class="linea corta"></span></li>'; }).join('') + '</ol>';
+    if (mo.nom.length) h += '<h3>' + (++k) + '. Escribe el nombre de estos elementos.</h3><ol class="a4-lista cols4">' + mo.nom.map(function (z, i) { return '<li><span class="n">' + (i + 1) + '.</span><b>' + E[z - 1].s + '</b> <span class="linea"></span></li>'; }).join('') + '</ol>';
     return h + '</div>';
   }
   function soluciones(ms) {
     var h = '<div class="a4 sol">' + cabecera(ms[0], 'Soluciones');
     ms.forEach(function (mo) {
-      h += '<div class="sol-mod">' + (op.ab ? '<h3>Modelo ' + mo.letra + '</h3>' : '') + tablaMuda(mo, true) +
-        '<p><b>1.</b> ' + mo.cas.map(function (z, i) { return (i + 1) + '. ' + E[z - 1].s + ' ' + E[z - 1].n; }).join(' · ') + '</p>' +
-        '<p><b>2.</b> ' + mo.sim.map(function (z, i) { return (i + 1) + '. ' + E[z - 1].s; }).join(' · ') + '</p>' +
-        '<p><b>3.</b> ' + mo.nom.map(function (z, i) { return (i + 1) + '. ' + E[z - 1].n + (E[z - 1].alt ? ' (o ' + E[z - 1].alt[0] + ')' : ''); }).join(' · ') + '</p></div>';
+      var k = 0;
+      h += '<div class="sol-mod">' + (op.ab ? '<h3>Modelo ' + mo.letra + '</h3>' : '') + (mo.cas.length ? tablaMuda(mo, true) : '') +
+        (mo.cas.length ? '<p><b>' + (++k) + '.</b> ' + mo.cas.map(function (z, i) { return (i + 1) + '. ' + E[z - 1].s + ' ' + E[z - 1].n; }).join(' · ') + '</p>' : '') +
+        (mo.sim.length ? '<p><b>' + (++k) + '.</b> ' + mo.sim.map(function (z, i) { return (i + 1) + '. ' + E[z - 1].s; }).join(' · ') + '</p>' : '') +
+        (mo.nom.length ? '<p><b>' + (++k) + '.</b> ' + mo.nom.map(function (z, i) { return (i + 1) + '. ' + E[z - 1].n + (E[z - 1].alt ? ' (o ' + E[z - 1].alt[0] + ')' : ''); }).join(' · ') + '</p>' : '') + '</div>';
     });
     return h + '<p class="nota-sol">Sin tilde, dad el nombre por bueno y corregid la grafía. En el símbolo, la mayúscula cuenta: Co es el cobalto; CO, el monóxido de carbono.</p></div>';
   }
 
   function pintar() {
     $('h-n').textContent = op.n;
-    $('h-reparto').textContent = op.n / 3 + ' casillas + ' + op.n / 3 + ' símbolos + ' + op.n / 3 + ' nombres';
+    $('h-reparto').textContent = op.sec === 'tabla' ? op.n + ' casillas en la tabla muda' : op.sec === 'listas' ? op.n / 2 + ' símbolos + ' + op.n / 2 + ' nombres' : op.n / 3 + ' casillas + ' + op.n / 3 + ' símbolos + ' + op.n / 3 + ' nombres';
+    $('h-seg').innerHTML = SECS.map(function (x) { return '<button type="button" role="radio" aria-checked="' + (op.sec === x[0]) + '" data-s="' + x[0] + '"' + (op.sec === x[0] ? ' class="on"' : '') + '>' + x[1] + '</button>'; }).join('');
+    $('h-seg').querySelectorAll('button').forEach(function (b) { b.onclick = function () { op.sec = b.dataset.s; pintar(); }; });
+    $('h-ref').disabled = op.sec === 'listas';
     $('h-codigo').value = op.codigo;
     [['h-ab', 'ab'], ['h-sol', 'sol'], ['h-ref', 'ref']].forEach(function (x) { $(x[0]).setAttribute('aria-checked', String(op[x[1]])); });
     var ms = modelos(), h = ms.map(pagina).join('');
@@ -91,11 +101,10 @@
   $('h-codigo').oninput = function () { var v = $('h-codigo').value.toUpperCase().replace(/[^A-Z]/g, ''); if (v.length === 4) { op.codigo = v; pintar(); } };
   $('h-imprimir').onclick = function () { window.print(); };
   $('h-enlace').onclick = function () {
-    var u = window.ENLACE_CLASE().replace(/&modo=\w+/, '') + '&modo=hoja&codigo=' + op.codigo + '&n=' + op.n;
+    var u = window.ENLACE_CLASE().replace(/&modo=\w+/, '') + '&modo=hoja&codigo=' + op.codigo + '&n=' + op.n + (op.sec !== 'todo' ? '&sec=' + op.sec : '');
     if (navigator.clipboard) navigator.clipboard.writeText(u);
     $('h-enlace').textContent = '¡Copiado!'; setTimeout(function () { $('h-enlace').textContent = 'Copiar enlace'; }, 1800);
   };
-  $('h-seg').hidden = true;
   window.HOJA = { pintar: pintar };
   if (document.body.classList.contains('en-hoja')) pintar();
 })();

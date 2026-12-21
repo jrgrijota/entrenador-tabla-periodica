@@ -37,13 +37,13 @@
     </button>
     <section class="panel-ayuda" id="panel-ayuda" hidden aria-labelledby="ayuda-tit">
       <div class="cab-ayuda"><h2 id="ayuda-tit">Cómo funciona</h2><button type="button" class="icono-btn" aria-label="Cerrar">✕</button></div>
-      <p>Te pregunta por un elemento: su <b>símbolo</b>, su <b>nombre</b>, <b>dónde está</b> o <b>de qué familia es</b>. Contesta y pulsa <b>Comprobar</b>.</p>
+      <p>Te pregunta por un elemento: su <b>símbolo</b>, su <b>nombre</b>, <b>dónde está</b>, <b>de qué familia es</b> o si es <b>metal o no metal</b>. Contesta y pulsa <b>Comprobar</b>. Si no lo sabes, <b>No lo sé</b> te enseña la solución.</p>
       <ul>
         <li><span class="c-ok"></span><span><b>Verde:</b> correcto. Sin tilde también vale: te enseña cómo se escribe.</span></li>
         <li><span class="c-amb"></span><span><b>Ámbar:</b> casi. La mayúscula del símbolo mal puesta (co en vez de Co) o una letra cambiada en el nombre.</span></li>
         <li><span class="c-bad"></span><span><b>Rojo:</b> no es. Te dice por qué el elemento está en su sitio y volverá a salir más adelante.</span></li>
       </ul>
-      <p><b>Tu tabla</b> se colorea con el color de su familia cuando aciertas un elemento tres veces. Un fallo no borra la casilla: la baja un escalón.</p>
+      <p><b>Tu tabla</b> se colorea con el color de su familia cuando aciertas tres veces su símbolo o su nombre, y la casilla gana un <b>borde blanco</b> cuando sabes dónde está. Un fallo no borra nada: baja un escalón.</p>
       <p><b>Practicar</b> sin prisa · <b>Reto</b> de 10 con cronómetro · <b>Clase</b> para el proyector, por equipos · <b>Hoja</b> imprimible con soluciones.</p>
       <p class="teclas-ayuda">Teclado: <b>Intro</b> comprueba y pasa al siguiente. En la tabla, las <b>flechas</b> mueven de casilla e <b>Intro</b> elige. 🔗 copia un enlace con tus elementos y tipos de ejercicio.</p>
     </section>
@@ -92,12 +92,14 @@
           <input id="entrada" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done">
         </div>
         <div class="familias-bot" id="familias-bot" role="group" aria-label="Familias" hidden></div>
+        <button type="button" class="btn osc nose" id="btn-nose" title="Te enseña la solución; cuenta como fallo y volverá a salir">No lo sé</button>
         <button type="button" class="btn pri" id="btn-principal">Comprobar <span class="tecla-k">↵</span></button>
       </div>
       <div class="banda" id="banda" role="status" aria-live="polite"></div>
     </article>
     <div class="marco-tabla" id="marco-tabla">
       <div id="tabla" aria-label="Tabla periódica"></div>
+      <div class="lupa" id="lupa" hidden></div>
     </div>
     <section class="porque-m" id="porque-m" aria-label="Por qué" hidden></section>
     <section class="hoja-vista" id="hoja-vista" hidden>

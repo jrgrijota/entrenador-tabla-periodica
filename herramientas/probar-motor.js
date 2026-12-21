@@ -16,6 +16,13 @@ const casos = [
   ['cualquiera', 'oganesón', 118, 'ok'], ['cualquiera', 'Og', 118, 'ok'], ['cualquiera', 'Ni', 28, 'ok'], ['cualquiera', 'NI', 28, 'amb'],
 ];
 let mal = 0;
+// Ideas erróneas: símbolos inventados desde el castellano → nota del latín; los que sí salen del nombre, sin nota
+const latin = [['So', 11, true], ['Po', 19, true], ['Hi', 26, true], ['Pl', 47, true], ['Pl', 82, true], ['Az', 16, true], ['Co', 29, true], ['Ox', 8, false], ['Ca', 6, false], ['Mn', 12, false], ['So', 11, true]];
+for (const [t, z, esp] of latin) {
+  const r = M.simbolo(t, z), tiene = !!(r.nota && /latín/.test(r.nota));
+  if (r.r !== 'bad' || tiene !== esp) { mal++; console.log('FALLO latín', t, z, r.r, r.nota); }
+  if (M.cualquiera(t, z).r !== 'bad') { mal++; console.log('FALLO latín cualquiera', t, z); }
+}
 for (const [f, t, z, esp] of casos) {
   const r = M[f](t, z);
   if (r.r !== esp) { mal++; console.log('FALLO', f, JSON.stringify(t), z, '→', r.r, '(esperado', esp + ')', r.linea); }
@@ -27,5 +34,5 @@ for (let z = 1; z <= 118; z++) {
   if (M.nombre(e.n, z).r !== 'ok') { mal++; console.log('FALLO nombre', e.n); }
   if (M.cualquiera(e.s, z).r !== 'ok' || M.cualquiera(e.n, z).r !== 'ok') { mal++; console.log('FALLO cualquiera', e.s, e.n); }
 }
-console.log(casos.length + 354, 'comprobaciones,', mal, 'fallos');
+console.log(casos.length + latin.length * 2 + 354, 'comprobaciones,', mal, 'fallos');
 process.exit(mal ? 1 : 0);

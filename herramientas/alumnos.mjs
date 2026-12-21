@@ -112,5 +112,45 @@ function fila(alumno, hace, pasa, p) { filas.push([alumno, hace, pasa + (p && p.
   for (let i = 0; i < 10; i++) { const r = (await buena(p)) || 'Xx'; await p.fill('#entrada', r); await p.tap('#btn-principal'); await p.tap('#btn-principal'); }
   const e = await estado(p); const ancho = await p.evaluate(() => document.documentElement.scrollWidth);
   fila('Mario (móvil, reto)', '10 respuestas tocando el botón', `final: «${e.enun}»; ancho ${ancho}px`, p); }
+// 16. Rocío: «¿Metal o no metal?» contestando siempre «metal»
+{ const p = await pagina(false, '?tipos=metal&el=formular');
+  const res = []; let esc = 0;
+  for (let i = 0; i < 8; i++) { const n = (await estado(p)).enun.replace('¿Qué es el', '').replace('?', '').trim(); await p.click('.fam-b[data-f="metal"]'); await p.waitForTimeout(80); const e = await estado(p); res.push(n + '→' + e.banda); esc = Math.max(esc, await p.evaluate(() => document.querySelectorAll('#tabla .flecha path').length)); await p.click('#btn-principal'); }
+  fila('Rocío (metal o no metal, siempre «metal»)', '8 respuestas «Metal»', `${res.join(', ')}; escalera dibujada: ${esc ? 'sí' : 'no'}`, p); }
+// 17. Pablo pulsa «No lo sé» en todo
+{ const p = await pagina(false, '?tipos=simbolo,donde,familia');
+  const res = [];
+  for (let i = 0; i < 4; i++) { await p.click('#btn-nose'); const e = await estado(p); res.push(e.banda + ' «' + e.btxt.trim().slice(0, 45) + '»'); await p.click('#btn-principal'); }
+  const racha = await p.textContent('#racha');
+  fila('Pablo («No lo sé» 4 veces)', 'no contesta nada', `${res.join('; ')}; racha ${racha}`, p); }
+// 18. Álex inventa los símbolos con el nombre en castellano
+{ const p = await pagina(false, '?tipos=simbolo&el=Na,K,Fe,Ag');
+  const inv = { sodio: 'So', potasio: 'Po', hierro: 'Hi', plata: 'Pl' }, res = [];
+  for (let i = 0; i < 4; i++) { const n = (await estado(p)).enun.replace('Símbolo del', '').trim(); await p.fill('#entrada', inv[n]); await p.keyboard.press('Enter'); const e = await estado(p); res.push(inv[n] + '→' + e.banda + (await p.evaluate(() => /latín/.test(document.getElementById('banda').textContent)) ? ' (explica el latín)' : '')); await p.keyboard.press('Enter'); }
+  fila('Álex (So, Po, Hi, Pl)', 'símbolos sacados del castellano', res.join(', '), p); }
+// 19. Leo con la lupa del móvil
+{ const p = await pagina(true, '?tipos=donde&el=Fe');
+  await p.tap('#tabla .c[data-z="27"]'); const l1 = await p.isVisible('#lupa');
+  await p.tap('.lp-c[data-z="26"]'); const cen = await p.getAttribute('.lp-c.elegida', 'data-z');
+  await p.tap('.lp-c[data-z="26"]'); const e = await estado(p); const l2 = await p.isVisible('#lupa');
+  fila('Leo (móvil, lupa)', 'toca Co, en la lupa cambia a Fe y confirma', `lupa abierta: ${l1}; centrada en Z=${cen}; resultado ${e.banda}; lupa cerrada después: ${!l2}`, p); }
+// 20. Paula bate su récord
+{ const p = await pagina(false, '?tipos=simbolo,nombre&modo=reto');
+  for (let i = 0; i < 10; i++) { const r = await buena(p); await p.fill('#entrada', i < 3 ? 'xx' : r); await p.keyboard.press('Enter'); await p.keyboard.press('Enter'); }
+  const n1 = await p.textContent('#banda .nota');
+  await p.click('#btn-principal');
+  for (let i = 0; i < 10; i++) { const r = await buena(p); await p.fill('#entrada', r); await p.keyboard.press('Enter'); await p.keyboard.press('Enter'); }
+  const n2 = await p.textContent('#banda .nota');
+  fila('Paula (dos retos: 7 y 10)', 'mejora en el segundo', `1.º: «${n1}»; 2.º: «${n2}»`, p); }
+// 21. Profe en Clase: la tabla a todo el ancho hasta destapar
+{ const p = await pagina(false, '?modo=clase&tipos=donde');
+  const w1 = await p.evaluate(() => [document.getElementById('marco-tabla').clientWidth, document.getElementById('porque-m').offsetParent !== null]);
+  await p.click('#c-destapar'); await p.waitForTimeout(200);
+  const w2 = await p.evaluate(() => [document.getElementById('marco-tabla').clientWidth, document.getElementById('porque-m').offsetParent !== null]);
+  fila('Profe (Clase, ancho)', 'mira la tabla antes y después de destapar', `antes: tabla ${w1[0]} px, explicación visible ${w1[1]}; después: tabla ${w2[0]} px, explicación visible ${w2[1]}`, p); }
+// 22. Lector de pantalla
+{ const p = await pagina(false, '?tipos=donde');
+  const a = await p.evaluate(() => ['11', '26', '58'].map(z => document.querySelector('#tabla .c[data-z="' + z + '"]').getAttribute('aria-label')).join(' / '));
+  fila('Ana (lector de pantalla)', 'lee tres casillas', a, p); }
 await b.close();
 console.log('| Alumno | Qué hace | Qué pasa |\n|---|---|---|\n' + filas.map(f => '| ' + f.join(' | ') + ' |').join('\n'));

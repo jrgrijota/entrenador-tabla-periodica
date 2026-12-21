@@ -14,6 +14,7 @@
     { id: 'donde', n: '¿Dónde está?', d: 'Toca su casilla', p: '¿DÓNDE ESTÁ?' },
     { id: 'cual', n: '¿Qué elemento es?', d: 'Se ilumina su casilla', p: '¿QUÉ ELEMENTO ES?' },
     { id: 'familia', n: '¿De qué familia es?', d: 'Elige su familia', p: 'FAMILIA' },
+    { id: 'metal', n: '¿Metal o no metal?', d: 'La escalera de la tabla', p: '¿METAL O NO METAL?' },
     { id: 'quien', n: '¿Quién soy?', d: 'Adivinanzas con pistas', p: '¿QUIÉN SOY?' },
   ];
   var TIPO = {}; TIPOS.forEach(function (t) { TIPO[t.id] = t; });
@@ -28,8 +29,10 @@
   ];
 
   // ---------- Estado ----------
-  var cfg = { tipos: { simbolo: 1, nombre: 1, donde: 1, cual: 1, familia: 1 }, el: {}, capas: true };
-  var prog = { n: {}, racha: 0, mejor: 0 };
+  var cfg = { tipos: { simbolo: 1, nombre: 1, donde: 1, cual: 1, familia: 1, metal: 1 }, el: {}, capas: true };
+  // n: sabe quién es (símbolo y nombre) · p: sabe dónde está (posición, familia, metal) · reto: mejor reto
+  var prog = { n: {}, p: {}, racha: 0, mejor: 0 };
+  var IDENT = { simbolo: 1, nombre: 1, cual: 1, quien: 1 }, LUGAR = { donde: 1, cual: 1, familia: 1, metal: 1 };
   function guardar() { try { localStorage.setItem(CLAVE + '-cfg', JSON.stringify({ tipos: cfg.tipos, el: Object.keys(cfg.el).map(Number), capas: cfg.capas })); localStorage.setItem(CLAVE + '-progreso', JSON.stringify(prog)); } catch (e) { /* nada */ } }
   function ponerPreset(id) { cfg.el = {}; PRESETS.filter(function (p) { return p.id === id; })[0].l().forEach(function (z) { cfg.el[z] = 1; }); }
   (function cargar() {
@@ -37,7 +40,7 @@
     try { c = JSON.parse(localStorage.getItem(CLAVE + '-cfg')); p = JSON.parse(localStorage.getItem(CLAVE + '-progreso')); } catch (e) { /* nada */ }
     ponerPreset('basicos');
     if (c) { if (c.tipos) cfg.tipos = c.tipos; if (c.el && c.el.length) { cfg.el = {}; c.el.forEach(function (z) { cfg.el[z] = 1; }); } cfg.capas = c.capas !== false; }
-    if (p && p.n) prog = p;
+    if (p && p.n) { prog = p; prog.p = prog.p || {}; }
     // Lo que manda el enlace de clase
     var q = new URLSearchParams(location.search);
     if (q.get('tipos')) { cfg.tipos = {}; q.get('tipos').split(',').forEach(function (t) { if (TIPO[t]) cfg.tipos[t] = 1; }); }
@@ -52,6 +55,9 @@
   function elegidos() { return Object.keys(cfg.el).map(Number).sort(function (a, b) { return a - b; }); }
   function nivel(z) { return prog.n[z] || 0; }
   function dominado(z) { return nivel(z) >= 3; }
+  function nivelP(z) { return prog.p[z] || 0; }
+  function sabeDonde(z) { return nivelP(z) >= 2; }
+  function hayF() { return elegidos().some(function (z) { return TP.pos(z)[0] > 7; }); }
 
   // ---------- Modo ----------
   var modo = 'practicar';
@@ -71,16 +77,17 @@
       c.className = 'c';
       c.style.removeProperty('--fc');
       var ver = en && dominado(z) && modo !== 'clase';
+      if (en && modo !== 'clase' && sabeDonde(z)) c.classList.add('pos');
       if (!en) c.classList.add('fuera');
       else if (ver) { c.classList.add('dom'); if (mostrarFam) c.style.setProperty('--fc', TP.FAM[fam].c); else c.classList.add('neutra'); }
       else c.classList.add('lv' + Math.min(lv, 2));
       b.textContent = ver ? E[z - 1].s : '';
-      c.setAttribute('aria-label', ver ? E[z - 1].n : 'casilla sin descubrir' + (en ? '' : ', no sale'));
+      c.setAttribute('aria-label', (ver ? E[z - 1].s + ', ' + E[z - 1].n + ', ' : '') + TP.lugar(z) + (en ? '' : ', no sale'));
       c.disabled = false;
     }
     if (ej) {
       var d = tabla.celdas[ej.z];
-      if (!ej.hecho && (ej.tipo === 'cual' || ej.tipo === 'familia')) { d.classList.add('diana'); d.firstChild.textContent = ej.tipo === 'familia' ? E[ej.z - 1].s : '?'; d.setAttribute('aria-label', 'casilla iluminada'); }
+      if (!ej.hecho && (ej.tipo === 'cual' || ej.tipo === 'familia' || ej.tipo === 'metal')) { d.classList.add('diana'); d.firstChild.textContent = ej.tipo === 'cual' ? '?' : E[ej.z - 1].s; d.setAttribute('aria-label', 'casilla iluminada, ' + TP.lugar(ej.z)); }
       if (ej.hecho) { d.classList.add('sol', ej.res === 'ok' ? 'bien' : ej.res === 'amb' ? 'casi' : 'mal'); d.style.setProperty('--fc', TP.FAM[TP.familia(ej.z)].c); d.firstChild.textContent = E[ej.z - 1].s; }
       if (ej.elegida && ej.elegida !== ej.z) { var t = tabla.celdas[ej.elegida]; t.classList.add(ej.hecho ? 'tocada-mal' : 'tocada'); if (!ej.hecho && MOVIL()) t.firstChild.textContent = ''; }
     }
@@ -107,7 +114,10 @@
     var w = m.clientWidth, h = m.clientHeight, et = MOVIL() ? 0 : 1;
     var gap = MOVIL() ? 2 : 3, lab = et ? 24 : 0;
     var cw = (w - lab - 18 * gap) / 18;
-    var ch = MOVIL() ? cw : (h - (et ? 22 : 0) - 9 * gap - 10) / 9.05;
+    var sinF = !hayF() && modo !== 'hoja';
+    $('tabla').classList.toggle('sin-f', sinF);
+    var filas = sinF ? 7.5 : 9.05;
+    var ch = MOVIL() ? cw : (h - (et ? 22 : 0) - (sinF ? 8 : 9) * gap - 10) / filas;
     var c = Math.max(16, Math.min(cw, ch, modo === 'clase' ? 92 : 64));
     $('tabla').style.setProperty('--c', c.toFixed(1) + 'px');
     $('tabla').style.setProperty('--g', gap + 'px');
@@ -115,7 +125,7 @@
     $('tabla').classList.toggle('movil', !!MOVIL());
     $('tabla').classList.toggle('chica', c < 40);
   }
-  window.addEventListener('resize', function () { medir(); colocarPorque(); });
+  window.addEventListener('resize', function () { medir(); colocarPorque(); cerrarLupa(); if (ej && ej.hecho && ej.tipo === 'metal') tabla.escalera(); });
   if (window.ResizeObserver) new ResizeObserver(function () { medir(); }).observe($('marco-tabla'));
 
   // ---------- Elegir el siguiente ejercicio ----------
@@ -133,7 +143,7 @@
       if (!tot) z = l[azar(l.length)];
       else { var r = Math.random() * tot; for (i = 0; i < l.length; i++) { r -= pesos[i]; if (r <= 0) { z = l[i]; break; } } if (!z) z = l[l.length - 1]; }
     }
-    var posibles = tipos.filter(function (t) { return !(t === 'quien' && z >= 104); });
+    var posibles = tipos.filter(function (t) { return !(t === 'quien' && z >= 104) && !(t === 'metal' && (z === 84 || z === 85 || z >= 104)); });
     if (!tipo || posibles.indexOf(tipo) < 0) tipo = posibles.length ? posibles[azar(posibles.length)] : 'simbolo';
     recientes.push(z); if (recientes.length > Math.min(5, l.length - 1)) recientes.shift();
     ej = { z: z, tipo: tipo, hecho: false, elegida: 0, pistas: pistasQuien(z) };
@@ -167,9 +177,11 @@
     else if (ej.tipo === 'donde') { en.innerHTML = '<span class="peq">¿Dónde está</span> ' + art(ej.z) + '<span class="peq">?</span>'; r.hidden = true; }
     else if (ej.tipo === 'cual') { en.className = 'enunciado largo'; en.innerHTML = '¿Qué elemento hay en la casilla <span class="dorada">dorada</span>?'; inp.placeholder = 'Símbolo o nombre'; }
     else if (ej.tipo === 'familia') { en.innerHTML = '<span class="peq">¿De qué familia es</span> ' + art(ej.z) + '<span class="peq">?</span>'; r.hidden = true; fb.hidden = false; pintarFamilias(); }
+    else if (ej.tipo === 'metal') { en.innerHTML = '<span class="peq">¿Qué es</span> ' + art(ej.z) + '<span class="peq">?</span>'; r.hidden = true; fb.hidden = false; pintarMetal(); }
     else if (ej.tipo === 'quien') { en.className = 'enunciado quien'; en.innerHTML = '<span class="peq">¿Quién soy?</span><span class="pistas">' + ej.pistas.map(function (x) { return '<span>' + x + '</span>'; }).join('') + '</span>'; inp.placeholder = 'Símbolo o nombre'; }
     if (ej.tipo === 'donde' && modo !== 'clase') { $('banda').className = 'banda guia'; $('banda').innerHTML = '<span class="txt"><span class="linea">' + (MOVIL() ? 'Toca su casilla en la tabla y luego «Confirmar».' : 'Toca su casilla en la tabla. También con el teclado: Tab, flechas e Intro.') + '</span></span>'; }
-    if (modo === 'clase') { r.hidden = true; fb.hidden = ej.tipo !== 'familia'; }
+    if (modo === 'clase') { r.hidden = true; fb.hidden = ej.tipo !== 'familia' && ej.tipo !== 'metal'; }
+    cerrarLupa();
     botonPrincipal();
     limpiarPorque();
     tabla.sinFlecha();
@@ -187,12 +199,21 @@
       .map(function (f) { return '<button type="button" class="fam-b" data-f="' + f + '" style="--fc:' + TP.FAM[f].c + '"><i></i>' + TP.FAM[f].n + '</button>'; }).join('');
     fb.querySelectorAll('.fam-b').forEach(function (b) { b.onclick = function () { if (ej.hecho || modo === 'clase') return; ej.famElegida = b.dataset.f; fb.querySelectorAll('.fam-b').forEach(function (x) { x.classList.toggle('on', x === b); }); comprobar(); }; });
   }
+  function pintarMetal() {
+    var fb = $('familias-bot');
+    fb.innerHTML = [['metal', 'Metal', '#9fb3c8'], ['no metal', 'No metal', '#86d94f'], ['semimetal', 'Semimetal', '#e0b084']].map(function (x) {
+      return '<button type="button" class="fam-b met" data-f="' + x[0] + '" style="--fc:' + x[2] + '"><i></i>' + x[1] + '</button>';
+    }).join('');
+    fb.querySelectorAll('.fam-b').forEach(function (b) { b.onclick = function () { if (ej.hecho || modo === 'clase') return; ej.famElegida = b.dataset.f; fb.querySelectorAll('.fam-b').forEach(function (x) { x.classList.toggle('on', x === b); }); comprobar(); }; });
+  }
   function botonPrincipal() {
     var b = $('btn-principal');
+    var ns = $('btn-nose');
+    ns.hidden = modo === 'clase' || !ej || ej.hecho;
     if (modo === 'clase') { b.hidden = true; return; }
     b.hidden = false;
     if (ej && ej.hecho) { b.innerHTML = (modo === 'reto' && reto.i >= 9 ? 'Ver resultado' : 'Siguiente →') + ' <span class="tecla-k">↵</span>'; b.disabled = false; return; }
-    if (ej && ej.tipo === 'familia') { b.hidden = true; return; }
+    if (ej && (ej.tipo === 'familia' || ej.tipo === 'metal')) { b.hidden = true; return; }
     if (ej && ej.tipo === 'donde') { b.innerHTML = MOVIL() ? 'Confirmar' : 'Toca su casilla'; b.disabled = !(MOVIL() && ej.elegida); b.hidden = !MOVIL(); return; }
     b.innerHTML = 'Comprobar <span class="tecla-k">↵</span>'; b.disabled = false;
   }
@@ -205,7 +226,7 @@
       // Dos toques en el móvil: el primero elige, el segundo (o «Confirmar») comprueba
       if (ej.prev === z) { comprobar(); return; }
       ej.prev = z;
-      pintarTabla(); botonPrincipal();
+      pintarTabla(); botonPrincipal(); abrirLupa(z);
       var p = TP.pos(z), txt = p[0] > 7 ? 'fila de los ' + (p[0] === 9 ? 'lantánidos' : 'actínidos') : 'grupo ' + p[1] + ', periodo ' + p[0];
       $('banda').className = 'banda pista'; $('banda').innerHTML = '<span class="txt"><span class="linea">Has elegido: <b>' + txt + '</b>. Toca otra vez o «Confirmar».</span></span>';
       return;
@@ -214,19 +235,30 @@
   }
 
   // ---------- Comprobar ----------
-  function comprobar() {
+  function comprobar(noLoSe) {
     if (!ej || ej.hecho) return;
     var z = ej.z, res;
-    if (ej.tipo === 'simbolo') res = M.simbolo($('entrada').value, z);
+    cerrarLupa();
+    if (noLoSe) { res = { r: 'bad', tit: 'Era esto', linea: solucion(z, ej.tipo) + '. Volverá a salir dentro de unos ejercicios.' }; ej.elegida = 0; }
+    else if (ej.tipo === 'simbolo') res = M.simbolo($('entrada').value, z);
     else if (ej.tipo === 'nombre') res = M.nombre($('entrada').value, z);
     else if (ej.tipo === 'cual' || ej.tipo === 'quien') res = M.cualquiera($('entrada').value, z);
     else if (ej.tipo === 'donde') res = corregirDonde();
     else if (ej.tipo === 'familia') res = corregirFamilia();
+    else if (ej.tipo === 'metal') res = corregirMetal();
     if (!res) return;
     if (res.r === 'pista') { banda(res); $('entrada').focus(); return; }
     ej.hecho = true; ej.res = res.r;
-    if (res.r === 'ok') { prog.n[z] = Math.min(4, nivel(z) + 1); prog.racha++; prog.mejor = Math.max(prog.mejor, prog.racha); }
-    else if (res.r === 'bad') { prog.n[z] = Math.max(0, nivel(z) - 1); prog.racha = 0; repaso.push({ z: z, tipo: ej.tipo, en: cuenta + 3 + azar(3) }); }
+    var bordeAntes = sabeDonde(z);
+    if (res.r === 'ok') {
+      if (IDENT[ej.tipo]) prog.n[z] = Math.min(4, nivel(z) + 1);
+      if (LUGAR[ej.tipo]) prog.p[z] = Math.min(4, nivelP(z) + 1);
+      prog.racha++; prog.mejor = Math.max(prog.mejor, prog.racha);
+    } else if (res.r === 'bad') {
+      if (IDENT[ej.tipo]) prog.n[z] = Math.max(0, nivel(z) - 1);
+      if (LUGAR[ej.tipo]) prog.p[z] = Math.max(0, nivelP(z) - 1);
+      prog.racha = 0; repaso.push({ z: z, tipo: ej.tipo, en: cuenta + 3 + azar(3) });
+    }
     if (reto) { if (res.r === 'ok') reto.aciertos++; else reto.fallos.push({ z: z, tipo: ej.tipo, r: res.r }); }
     var antes = ej.domAntes;
     guardar();
@@ -237,6 +269,10 @@
     if (ej.tipo === 'donde' && ej.elegida && ej.elegida !== z) tabla.flecha(ej.elegida, z);
     porque(res);
     celebrar(z, antes);
+    if (!bordeAntes && sabeDonde(z) && !prog.avisoBorde && modo !== 'clase') {
+      prog.avisoBorde = 1; guardar();
+      $('banda').insertAdjacentHTML('beforeend', '<span class="festejo borde">¡Ya sabes dónde está el ' + E[z - 1].n + '! Su casilla lleva borde blanco.</span>');
+    }
     botonPrincipal();
     if (!MOVIL()) $('btn-principal').focus();
   }
@@ -253,6 +289,19 @@
       msj = 'Has tocado el grupo ' + a[1] + ', periodo ' + a[0] + '. Está ' + partes.join(' y ') + ': ' + donde(z) + '.';
     }
     return { r: 'bad', tit: 'No, está en otra casilla', linea: msj };
+  }
+  function corregirMetal() {
+    var z = ej.z, t = TP.tipoMetal(z), el = ej.famElegida;
+    if (!el) return null;
+    var exp = { metal: 'a la izquierda de la escalera', 'no metal': 'a la derecha de la escalera', semimetal: 'pegado a la escalera' }[t];
+    if (z === 1) exp = 'a la izquierda, pero es la excepción';
+    if (el === t) return { r: 'ok', tit: '¡Correcto!', linea: 'El ' + E[z - 1].n + ' es <b>' + t + '</b>: está ' + exp + '.' };
+    return { r: 'bad', tit: 'No', linea: 'El ' + E[z - 1].n + ' es <b>' + t + '</b>: está ' + exp + '.' };
+  }
+  // La solución de cada ejercicio (Clase y «No lo sé»)
+  function solucion(z, tipo) {
+    var e = E[z - 1];
+    return { simbolo: '<b>' + e.s + '</b>, el ' + e.n, nombre: '<b>' + e.s + '</b> es el <b>' + e.n + '</b>', donde: 'El ' + e.n + ' está en <b>' + donde(z) + '</b>', cual: '<b>' + e.s + '</b>, el ' + e.n, familia: 'El ' + e.n + ' es de los <b>' + TP.FAM[TP.familia(z)].n.toLowerCase() + '</b>', metal: 'El ' + e.n + ' es <b>' + TP.tipoMetal(z) + '</b>', quien: '<b>' + e.s + '</b>, el ' + e.n }[tipo];
   }
   function donde(z) { var p = TP.pos(z); return p[0] > 7 ? 'en la fila de los ' + (p[0] === 9 ? 'lantánidos' : 'actínidos') + ' (periodo ' + TP.periodo(z) + ')' : 'grupo ' + p[1] + ', periodo ' + p[0]; }
   function corregirFamilia() {
@@ -280,7 +329,7 @@
   function huecoReposo() {
     if (modo === 'clase') return '';
     var l = elegidos(), d = l.filter(dominado).length;
-    return '<div class="reposo-n"><b>' + d + '</b><span>de ' + l.length + '</span></div><div class="reposo-t"><b>Tu tabla</b><span>Cada elemento se colorea con el color de su familia cuando lo aciertas tres veces.</span><div class="barra-dom"><i style="width:' + (l.length ? Math.round(100 * d / l.length) : 0) + '%"></i></div></div>';
+    return '<div class="reposo-n"><b>' + d + '</b><span>de ' + l.length + '</span></div><div class="reposo-t"><b>Tu tabla</b><span>Se colorea al acertar tres veces su símbolo o su nombre; el borde blanco, cuando ya sabes dónde está.</span><div class="barra-dom"><i style="width:' + (l.length ? Math.round(100 * d / l.length) : 0) + '%"></i></div></div>';
   }
   function colocarPorque() {
     if (!porqueHTML) return;
@@ -289,7 +338,7 @@
   }
   function atomo(z) {
     // Capas (una por periodo) y, en los grupos principales, los electrones de la última
-    var p = TP.periodo(z), v = TP.ultimaCapa(z), R = 54, s = '<svg class="atomo" viewBox="-60 -60 120 120" aria-hidden="true"><circle r="7" fill="#ff9b54"/>';
+    var p = z === 46 ? 4 : TP.periodo(z), v = TP.ultimaCapa(z), R = 54, s = '<svg class="atomo" viewBox="-60 -60 120 120" aria-hidden="true"><circle r="7" fill="#ff9b54"/>';
     for (var i = 1; i <= p; i++) { var r = 7 + i * (R - 7) / p; s += '<circle r="' + r.toFixed(1) + '" fill="none" stroke="' + (i === p ? 'var(--oro)' : '#5f8db3') + '" stroke-width="' + (i === p ? 2.2 : 1.4) + '"/>'; }
     if (v) for (var k = 0; k < v; k++) { var a = -Math.PI / 2 + k * 2 * Math.PI / v; s += '<circle cx="' + (R * Math.cos(a)).toFixed(1) + '" cy="' + (R * Math.sin(a)).toFixed(1) + '" r="4.6" fill="#58b9ff" stroke="#071a2b" stroke-width="1.2"/>'; }
     return s + '</svg>';
@@ -307,14 +356,25 @@
       else L.push('Primera letra en mayúscula; si hay segunda, en minúscula.');
     }
     var corto = ej.tipo === 'cual' || ej.tipo === 'quien';
-    if (corto && pos[0] <= 7) {
+    if (ej.tipo === 'metal') {
+      var tm = TP.tipoMetal(z);
+      if (z === 1) L.push('<b>La excepción:</b> está arriba a la izquierda por su único electrón, pero es un gas y no metal. Por eso va rodeado aparte.');
+      else if (tm === 'metal') L.push('<b>Metal</b>: a la izquierda y debajo de la escalera dorada, como tres de cada cuatro elementos. Brillan, conducen la electricidad y el calor y se pueden estirar en hilos y láminas.' + (z === 80 ? ' El mercurio es el único líquido.' : ''));
+      else if (tm === 'no metal') L.push('<b>No metal</b>: a la derecha y encima de la escalera. No brillan y casi todos conducen mal; muchos son gases.' + (z === 6 ? ' El grafito, una forma del carbono, sí conduce.' : ''));
+      else L.push('<b>Semimetal</b>: pegado a la escalera. Brilla como un metal pero conduce a medias; el silicio de los chips es el más famoso.');
+      L.push('Aquí cuentan como semimetales B, Si, Ge, As, Sb y Te. La frontera es difusa: hay libros que añaden el polonio o el astato.');
+    }
+    var pd = z === 46 ? ' (excepción: el paladio solo tiene 4 capas ocupadas; su 5.ª está vacía, 4d¹⁰)' : '';
+    if (ej.tipo === 'metal') { /* la escalera ya lo explica */ }
+    else if (corto && pos[0] <= 7) {
       var vv = TP.ultimaCapa(z);
-      L.push(cfg.capas ? '<b>Periodo ' + p + '</b>: ' + p + (p === 1 ? ' capa' : ' capas') + ' · <b>grupo ' + g + '</b>: ' + (z === 2 ? 'capa llena' : vv ? vv + (vv === 1 ? ' electrón' : ' electrones') + ' en la última' : 'metal de transición') + '.' : 'Fila (periodo) ' + p + ', columna (grupo) ' + g + '.');
+      L.push(cfg.capas ? '<b>Periodo ' + p + '</b>: ' + p + (p === 1 ? ' capa' : ' capas') + pd + ' · <b>grupo ' + g + '</b>: ' + (z === 2 ? 'capa llena' : vv ? vv + (vv === 1 ? ' electrón' : ' electrones') + ' en la última' : 'metal de transición') + '.' : 'Fila (periodo) ' + p + ', columna (grupo) ' + g + '.');
     } else if (ej.tipo === 'donde' || corto) {
       if (pos[0] > 7) L.push('Su sitio real está en el periodo ' + p + ', entre el ' + (p === 6 ? 'bario y el hafnio' : 'radio y el rutherfordio') + '; esta fila va aparte para que la tabla no tenga 32 columnas.');
       else if (cfg.capas) {
         var v = TP.ultimaCapa(z);
-        L.push('<b>Periodo ' + p + '</b>: sus electrones ocupan ' + p + (p === 1 ? ' capa' : ' capas') + '.');
+        if (z === 46) L.push('<b>Periodo 5</b>, aunque es una excepción: sus electrones solo ocupan 4 capas (4d¹⁰) y la 5.ª queda vacía. Su sitio lo marcan sus vecinos.');
+        else L.push('<b>Periodo ' + p + '</b>: sus electrones ocupan ' + p + (p === 1 ? ' capa' : ' capas') + '.');
         if (z === 2) L.push('<b>Grupo 18</b> aunque tiene 2 electrones: su única capa está llena, como la de los gases nobles.');
         else if (v) L.push('<b>Grupo ' + g + '</b>: ' + v + (v === 1 ? ' electrón' : ' electrones') + ' en la última capa' + (g >= 13 ? ' (grupo ' + g + ' → ' + g + ' − 10 = ' + v + ')' : '') + '.');
         else L.push('<b>Grupo ' + g + '</b>, metal de transición: se va llenando una capa interior; la última suele tener 2 electrones.');
@@ -329,12 +389,14 @@
       }
     }
     if (ej.tipo === 'familia' || ej.tipo === 'donde' && !cfg.capas) {
-      if (f === 'h') L.push('<b>La excepción:</b> está en el grupo 1 por su único electrón, pero es un gas, no un metal.');
+      if (ej.tipo === 'metal') { /* nada */ }
+      else if (f === 'h') L.push('<b>La excepción:</b> está en el grupo 1 por su único electrón, pero es un gas, no un metal.');
       else if (g && TP.GRUPO_TXT[g]) { var gt = TP.GRUPO_TXT[g]; L.push('<span class="sello-fam ' + gt.sello + '">' + TP.SELLO[gt.sello] + '</span> ' + gt.tit); if (ej.tipo === 'familia' && gt.sello !== 'poco') L.push('Misma fórmula en todo el grupo: ' + gt.form + '.'); }
-      else if (f === 'tra') L.push('Grupos 3 a 12: todos son metales, duros y buenos conductores; muchos forman compuestos de colores.');
+      else if (f === 'tra') L.push('Grupos 3 a 12: todos son metales y buenos conductores; casi todos son duros (el mercurio es líquido) y muchos forman compuestos de colores.');
       else if (f === 'lan') L.push('Se parecen tanto entre sí que costó un siglo separarlos. Imanes, pantallas y láseres.');
       else if (f === 'act') L.push('Todos son radiactivos; del neptunio en adelante casi todos se fabrican en laboratorio.');
     }
+    if (ej.tipo === 'metal') setTimeout(function () { if (ej && ej.hecho && ej.tipo === 'metal') tabla.escalera(); }, 30);
     porqueHTML = '<div class="pq ' + res.r + '">' + cab + '<div class="pq-cuerpo">' + (dib ? '<div class="pq-dib">' + dib + '</div>' : '') + '<ul>' + L.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ul></div></div>';
     colocarPorque();
   }
@@ -366,6 +428,30 @@
     e.preventDefault(); $('btn-principal').click();
   });
 
+  $('btn-nose').onclick = function () { comprobar(true); };
+
+  // ---------- Lupa del móvil: al primer toque, la casilla y sus vecinas en grande ----------
+  function cerrarLupa() { var l = $('lupa'); if (l) { l.hidden = true; l.innerHTML = ''; } }
+  function abrirLupa(z) {
+    var l = $('lupa'), p = TP.pos(z), h = '';
+    for (var df = -1; df <= 1; df++) {
+      var fila = [-1, 0, 1].map(function (dg) { var f = p[0] + df; return (f >= 1 && f <= 10 && f !== 8) ? TP.zEn(f, p[1] + dg) : null; });
+      if (!fila.some(Boolean)) continue; // fila vacía (el hueco de la tabla o fuera): no ocupa sitio
+      for (var dg = 0; dg < 3; dg++) {
+      var n = fila[dg];
+      if (!n) { h += '<span class="lp-v"></span>'; continue; }
+      var c = tabla.celdas[n];
+      h += '<button type="button" class="lp-c ' + c.className.replace(/\b(c|tocada|tocada-mal)\b/g, '') + (n === z ? ' elegida' : '') + '" data-z="' + n + '" style="' + (c.getAttribute('style') || '').replace(/grid-area:[^;]+;?/, '') + '" aria-label="' + TP.lugar(n) + '">' + c.textContent + '<small>' + (TP.pos(n)[0] > 7 ? '' : 'G' + TP.pos(n)[1] + ' · P' + TP.pos(n)[0]) + '</small></button>';
+    }
+    }
+    l.innerHTML = '<div class="lp-rej">' + h + '</div><p>Toca otra para cambiar; la del centro otra vez para confirmar.</p><button type="button" class="lp-x" aria-label="Cerrar la lupa">✕</button>';
+    l.hidden = false;
+    var r = l.getBoundingClientRect();
+    if (r.bottom > window.innerHeight) window.scrollBy({ top: r.bottom - window.innerHeight + 10, behavior: reducido ? 'auto' : 'smooth' });
+    l.querySelectorAll('.lp-c').forEach(function (b) { b.onclick = function () { tocarCasilla(+b.dataset.z); }; });
+    l.querySelector('.lp-x').onclick = cerrarLupa;
+  }
+
   // ---------- Reto ----------
   function empezarReto() { reto = { i: 0, aciertos: 0, fallos: [], t0: Date.now() }; cuenta = 0; siguiente(); relojReto(); }
   var relojR = null;
@@ -376,7 +462,8 @@
   function tiempo(ms) { var s = Math.round(ms / 1000); return Math.floor(s / 60) + ':' + ('0' + s % 60).slice(-2); }
   function finReto() {
     clearInterval(relojR);
-    var t = Date.now() - reto.t0, a = reto.aciertos;
+    var t = Date.now() - reto.t0, a = reto.aciertos, rec = prog.reto, nuevo = !rec || a > rec.a || (a === rec.a && t < rec.t);
+    if (nuevo) { prog.reto = { a: a, t: t }; guardar(); }
     ej = null; pintarTabla(); limpiarPorque();
     $('p-tipo').textContent = 'RETO TERMINADO'; $('p-reto').hidden = true; $('contador').textContent = '';
     $('enunciado').innerHTML = a + ' de 10 <span class="peq">en ' + tiempo(t) + '</span>';
@@ -384,7 +471,8 @@
     var b = $('banda');
     b.className = 'banda ' + (a >= 8 ? 'ok' : a >= 5 ? 'amb' : 'bad');
     b.innerHTML = '<span class="ic" aria-hidden="true">' + (a >= 8 ? '★' : a >= 5 ? '!' : '↺') + '</span><span class="txt"><span class="tit">' + (a === 10 ? '¡Perfecto!' : a >= 8 ? '¡Muy bien!' : a >= 5 ? 'Vas bien' : 'Sigue practicando') + '</span>' +
-      (reto.fallos.length ? '<span class="linea">Repasa: ' + reto.fallos.filter(function (f, i, l) { return l.findIndex(function (g) { return g.z === f.z; }) === i; }).map(function (f) { return '<b>' + E[f.z - 1].s + '</b> ' + E[f.z - 1].n; }).join(' · ') + '</span>' : '<span class="linea">Sin un solo fallo.</span>') + '</span>';
+      (reto.fallos.length ? '<span class="linea">Repasa: ' + reto.fallos.filter(function (f, i, l) { return l.findIndex(function (g) { return g.z === f.z; }) === i; }).map(function (f) { return '<b>' + E[f.z - 1].s + '</b> ' + E[f.z - 1].n; }).join(' · ') + '</span>' : '<span class="linea">Sin un solo fallo.</span>') +
+      '<span class="nota">' + (nuevo ? (rec ? '<b>¡Nuevo récord!</b> Antes: ' + rec.a + ' de 10 en ' + tiempo(rec.t) + '.' : 'Tu primer reto: ya tienes marca que batir.') : 'Tu mejor reto: ' + rec.a + ' de 10 en ' + tiempo(rec.t) + '. Cuentan primero los aciertos; a igualdad, el tiempo.') + '</span></span>';
     reto.fallos.forEach(function (f) { tabla.celdas[f.z].classList.add('repasa'); });
     $('btn-principal').hidden = false; $('btn-principal').innerHTML = 'Otro reto'; $('btn-principal').onclick = function () { $('btn-principal').onclick = principalNormal; empezarReto(); };
   }
@@ -405,14 +493,14 @@
   $('c-destapar').onclick = function () {
     if (!ej || ej.hecho) return;
     clase.tapado = false; pararReloj();
-    var z = ej.z, e = E[z - 1];
+    var z = ej.z;
     ej.hecho = true; ej.res = 'ok'; ej.elegida = 0;
-    var sol = { simbolo: '<b>' + e.s + '</b>', nombre: '<b>' + e.n + '</b>', donde: '<b>' + donde(z) + '</b>', cual: '<b>' + e.s + '</b>, ' + e.n, familia: '<b>' + TP.FAM[TP.familia(z)].n + '</b>', quien: '<b>' + e.s + '</b>, ' + e.n }[ej.tipo];
-    banda({ r: 'ok', tit: 'Solución', linea: sol });
+    $('centro').classList.add('destapado');
+    banda({ r: 'ok', tit: 'Solución', linea: solucion(z, ej.tipo) + '.' });
     $('tarjeta').classList.remove('tapado');
     pintarTabla(); porque({ r: 'ok' });
   };
-  $('c-siguiente').onclick = function () { clase.tapado = true; pararReloj(); siguiente(); };
+  $('c-siguiente').onclick = function () { clase.tapado = true; pararReloj(); $('centro').classList.remove('destapado'); siguiente(); setTimeout(medir, 0); };
   var relojC = null;
   function pararReloj() { clearInterval(relojC); relojC = null; $('c-arco').style.strokeDashoffset = 0; $('c-seg').textContent = '30'; $('c-reloj').classList.remove('corre', 'fin'); }
   $('c-reloj').onclick = function () {
@@ -431,6 +519,7 @@
     modo = m;
     document.querySelectorAll('.pestanas button').forEach(function (b) { var on = b.dataset.m === m; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); });
     document.body.classList.toggle('en-clase', m === 'clase');
+    $('centro').classList.remove('destapado'); cerrarLupa();
     document.body.classList.toggle('en-hoja', m === 'hoja');
     document.body.classList.toggle('en-reto', m === 'reto');
     $('barra-clase').hidden = m !== 'clase';
@@ -495,7 +584,7 @@
   $('el-cerrar').onclick = $('el-cancelar').onclick = function () { $('panel-el').close(); };
   $('el-aplicar').onclick = function () {
     cfg.el = {}; Object.keys(borrador).forEach(function (z) { cfg.el[z] = 1; });
-    guardar(); $('panel-el').close(); pintarMini();
+    guardar(); $('panel-el').close(); pintarMini(); medir();
     if (modo === 'hoja') { if (window.HOJA) window.HOJA.pintar(); } else if (modo !== 'reto') siguiente(); else pintarTabla();
   };
 
@@ -515,7 +604,7 @@
   $('aj-copiar').onclick = function () { var v = $('aj-enlace').value; if (navigator.clipboard) navigator.clipboard.writeText(v); $('aj-copiar').textContent = '¡Copiado!'; setTimeout(function () { $('aj-copiar').textContent = 'Copiar'; }, 1800); };
   $('aj-borrar').onclick = function () {
     if ($('aj-borrar').dataset.seguro !== '1') { $('aj-borrar').dataset.seguro = '1'; $('aj-borrar').textContent = 'Pulsa otra vez para borrarlo'; return; }
-    prog = { n: {}, racha: 0, mejor: 0 }; guardar(); $('aj-borrar').dataset.seguro = ''; $('aj-borrar').textContent = 'Borrado'; pintarMini(); pintarRacha(); pintarTabla(); if (!ej || !ej.hecho) limpiarPorque();
+    prog = { n: {}, p: {}, racha: 0, mejor: 0 }; guardar(); $('aj-borrar').dataset.seguro = ''; $('aj-borrar').textContent = 'Borrado'; pintarMini(); pintarRacha(); pintarTabla(); if (!ej || !ej.hecho) limpiarPorque();
   };
 
   // API para la hoja

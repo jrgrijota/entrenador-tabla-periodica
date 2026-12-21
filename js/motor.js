@@ -30,6 +30,20 @@
   function sim(Z) { return E[Z - 1].s; }
   var esc = function (s) { return String(s).replace(/[&<>]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]; }); };
 
+  // Idea errónea típica: inventar el símbolo con las letras del nombre en castellano
+  // (So para sodio, Po para potasio, Hi para hierro, Pl para plata). Solo si el símbolo real
+  // no sale así: entonces se explica que viene del latín o del griego.
+  function inventado(t, Z) {
+    var n = sinTildes(nom(Z)).toLowerCase(), s = sim(Z), a = sinTildes(t).toLowerCase();
+    if (!a || a.length > 2 || a[0] !== n[0]) return false;
+    if (a.length === 2 && n.indexOf(a[1], 1) < 0) return false;
+    var sl = s.toLowerCase();
+    return sl[0] !== n[0] || (sl.length === 2 && n.indexOf(sl[1], 1) < 0);
+  }
+  function notaLatin(Z) {
+    var e = E[Z - 1];
+    return 'Los símbolos no siempre salen del nombre en castellano: muchos vienen del latín o del griego. <b>' + e.s + '</b> viene de <i>' + e.so + '</i>.';
+  }
   // Pide el símbolo del elemento Z
   function simbolo(txt, Z) {
     var t = String(txt).trim(), s = sim(Z);
@@ -39,14 +53,14 @@
       return { r: 'amb', tit: 'Casi: cuidado con la mayúscula', linea: 'Se escribe <b>' + s + '</b>: la primera letra en mayúscula' + (s.length > 1 ? ' y la segunda en minúscula' : '') + '.',
         nota: s.length > 1 && t === t.toUpperCase() ? 'Con las dos en mayúscula serían dos elementos: <b>' + t + '</b> se leería como ' + t.split('').map(function (l) { var z = porSimbolo(l, true); return z ? l + ' (' + nom(z) + ')' : l; }).join(' y ') + '.' : '' };
     }
-    var z = porSimbolo(t, true);
-    if (z) return { r: 'bad', tit: 'No: ese es otro elemento', linea: '<b>' + esc(t) + '</b> es el ' + nom(z) + '. El ' + nom(Z) + ' es <b>' + s + '</b>.', otro: z };
+    var z = porSimbolo(t, true), lat = inventado(t, Z) && E[Z - 1].so ? notaLatin(Z) : '';
+    if (z) return { r: 'bad', tit: 'No: ese es otro elemento', linea: '<b>' + esc(t) + '</b> es el ' + nom(z) + '. El ' + nom(Z) + ' es <b>' + s + '</b>.', nota: lat, otro: z };
     z = porSimbolo(t, false);
-    if (z) return { r: 'bad', tit: 'No', linea: 'Escrito bien, <b>' + sim(z) + '</b> es el ' + nom(z) + '. El ' + nom(Z) + ' es <b>' + s + '</b>.', otro: z };
+    if (z) return { r: 'bad', tit: 'No', linea: 'Escrito bien, <b>' + sim(z) + '</b> es el ' + nom(z) + '. El ' + nom(Z) + ' es <b>' + s + '</b>.', nota: lat, otro: z };
     z = porNombre(t);
     if (z === Z) return { r: 'pista', tit: 'Ese es su nombre', linea: 'Ahora escribe su <b>símbolo</b>: una o dos letras.' };
     if (z) return { r: 'pista', tit: 'Has escrito un nombre', linea: 'Aquí se pide el <b>símbolo</b>, una o dos letras.' };
-    return { r: 'bad', tit: 'No existe ese símbolo', linea: 'El ' + nom(Z) + ' es <b>' + s + '</b>.' };
+    return { r: 'bad', tit: 'No existe ese símbolo', linea: 'El ' + nom(Z) + ' es <b>' + s + '</b>.', nota: lat };
   }
 
   // Pide el nombre del elemento Z
@@ -77,7 +91,7 @@
   function cualquiera(txt, Z) {
     var t = String(txt).trim();
     if (!t) return { r: 'pista', tit: 'Escribe el símbolo o el nombre', linea: 'Cualquiera de los dos vale.' };
-    if (t.length <= 3 && porSimbolo(t, false) && !porNombre(t)) return simbolo(t, Z);
+    if ((t.length <= 3 && porSimbolo(t, false) || t.length <= 2) && !porNombre(t)) return simbolo(t, Z);
     return nombre(t, Z);
   }
 

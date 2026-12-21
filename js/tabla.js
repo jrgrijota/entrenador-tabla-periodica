@@ -15,6 +15,8 @@
   }
   function periodo(Z) { var f = pos(Z)[0]; return f > 7 ? f - 3 : f; }
   function grupo(Z) { var p = pos(Z); return p[0] > 7 ? null : p[1]; }
+  // Lo que dice el lector de pantalla de cada casilla (sin el elemento: eso lo añade la aplicación)
+  function lugar(Z) { var p = pos(Z); return p[0] > 7 ? 'fila de los ' + (p[0] === 9 ? 'lantánidos' : 'actínidos') + ', periodo ' + periodo(Z) : 'grupo ' + p[1] + ', periodo ' + p[0]; }
   function zEn(f, g) { for (var z = 1; z <= 118; z++) { var p = pos(z); if (p[0] === f && p[1] === g) return z; } return null; }
 
   // Familias que se preguntan. Nombre más usado en los libros y otros nombres (para «Ver por qué»).
@@ -86,9 +88,10 @@
     }
     for (var z = 1; z <= 118; z++) {
       var ps = pos(z), fila = ps[0] <= 7 ? ps[0] + 1 : ps[0] + 1; // fila 9 → grid 10 (hay una fila separadora)
-      h += '<button type="button" class="c" tabindex="-1" data-z="' + z + '" style="grid-area:' + fila + '/' + (ps[1] + 1) + '" aria-label="casilla ' + z + '"><b></b></button>';
+      h += '<button type="button" class="c" tabindex="-1" data-z="' + z + '" style="grid-area:' + fila + '/' + (ps[1] + 1) + '" aria-label="' + lugar(z) + '"><b></b></button>';
     }
     h += '<span class="marca-f" style="grid-area:7/4">57–71</span><span class="marca-f" style="grid-area:8/4">89–103</span>';
+    h += '<span class="franja-f" style="grid-area:10/4/11/19">57–71 · 89–103 · lantánidos y actínidos: no salen</span>';
     if (op.hueco !== false) h += '<div class="hueco" style="grid-area:2/4/5/14"></div>';
     h += '<svg class="flecha" aria-hidden="true"></svg>';
     cont.innerHTML = h;
@@ -129,11 +132,29 @@
           '<line x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 + '" stroke="var(--oro)" stroke-width="4" stroke-linecap="round" marker-end="url(#pt-' + z1 + ')"/>';
       },
       sinFlecha: function () { this.svg.innerHTML = ''; },
+      // Escalera entre metales y no metales: borde izquierdo de B, Si, Ge, Sb y, punteado, del polonio
+      // (la frontera es difusa por abajo). El hidrógeno, rodeado aparte: es no metal aunque esté a la izquierda.
+      escalera: function () {
+        var s = this.svg, r0 = cont.getBoundingClientRect(), g = parseFloat(getComputedStyle(cont).columnGap) || 3;
+        function R(f, c) { var b = celdas[zEn(f, c)].getBoundingClientRect(); return { x: b.left - r0.left - g / 2, t: b.top - r0.top - g / 2, b: b.bottom - r0.top + g / 2 }; }
+        var esc = [[2, 13], [3, 14], [4, 14], [5, 15], [6, 16]], d = '', x0 = null, d2 = '';
+        esc.forEach(function (e, i) {
+          var r = R(e[0], e[1]);
+          if (i === 4) { d2 = 'M' + x0 + ' ' + r.t + 'H' + r.x + 'V' + r.b; return; }
+          d += (i ? 'H' + r.x + 'V' + r.b : 'M' + r.x + ' ' + r.t + 'V' + r.b); x0 = r.x;
+        });
+        var h = celdas[1].getBoundingClientRect(), hx = h.left - r0.left - 3, hy = h.top - r0.top - 3;
+        s.setAttribute('viewBox', '0 0 ' + r0.width + ' ' + r0.height);
+        s.innerHTML = '<path d="' + d + '" fill="none" stroke="#071a2b" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" opacity=".55"/>' +
+          '<path d="' + d + '" fill="none" stroke="var(--oro)" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>' +
+          '<path d="' + d2 + '" fill="none" stroke="var(--oro)" stroke-width="4" stroke-dasharray="3 7" stroke-linecap="round"/>' +
+          '<rect x="' + hx + '" y="' + hy + '" width="' + (h.width + 6) + '" height="' + (h.height + 6) + '" rx="8" fill="none" stroke="var(--oro)" stroke-width="3" stroke-dasharray="5 4"/>';
+      },
     };
   }
 
   window.TP = {
     pos: pos, periodo: periodo, grupo: grupo, zEn: zEn, familia: familia, FAM: FAM, ORDEN_FAM: ORDEN_FAM,
-    tipoMetal: tipoMetal, ultimaCapa: ultimaCapa, GRUPO_TXT: GRUPO_TXT, SELLO: SELLO, parecidos: parecidos, crear: crear,
+    tipoMetal: tipoMetal, lugar: lugar, ultimaCapa: ultimaCapa, GRUPO_TXT: GRUPO_TXT, SELLO: SELLO, parecidos: parecidos, crear: crear,
   };
 })();
