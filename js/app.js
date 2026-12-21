@@ -116,7 +116,7 @@
     var cw = (w - lab - 18 * gap) / 18;
     var sinF = !hayF() && modo !== 'hoja';
     $('tabla').classList.toggle('sin-f', sinF);
-    var filas = sinF ? 7.5 : 9.05;
+    var filas = sinF ? 7.6 : 9.05;
     var ch = MOVIL() ? cw : (h - (et ? 22 : 0) - (sinF ? 8 : 9) * gap - 10) / filas;
     var c = Math.max(16, Math.min(cw, ch, modo === 'clase' ? 92 : 64));
     $('tabla').style.setProperty('--c', c.toFixed(1) + 'px');
@@ -160,7 +160,7 @@
   }
 
   // ---------- Pintar el ejercicio ----------
-  var art = function (z) { return 'el ' + E[z - 1].n; };
+  var art = function (z) { return M.el(z); };
   function mostrarEjercicio() {
     var t = TIPO[ej.tipo], e = E[ej.z - 1];
     $('p-tipo').textContent = t.p;
@@ -172,7 +172,7 @@
     r.hidden = false; fb.hidden = true;
     $('banda').className = 'banda'; $('banda').innerHTML = '';
     var tap = modo === 'clase' && clase.tapado;
-    if (ej.tipo === 'simbolo') { en.innerHTML = '<span class="peq">Símbolo del</span> ' + e.n; inp.placeholder = 'Su símbolo'; }
+    if (ej.tipo === 'simbolo') { en.innerHTML = '<span class="peq">Símbolo ' + (M.art(ej.z) === 'la' ? 'de la' : 'del') + '</span> ' + e.n; inp.placeholder = 'Su símbolo'; }
     else if (ej.tipo === 'nombre') { en.innerHTML = '<span class="peq">¿Cómo se llama</span> <span class="simb">' + e.s + '</span><span class="peq">?</span>'; inp.placeholder = 'Su nombre'; }
     else if (ej.tipo === 'donde') { en.innerHTML = '<span class="peq">¿Dónde está</span> ' + art(ej.z) + '<span class="peq">?</span>'; r.hidden = true; }
     else if (ej.tipo === 'cual') { en.className = 'enunciado largo'; en.innerHTML = '¿Qué elemento hay en la casilla <span class="dorada">dorada</span>?'; inp.placeholder = 'Símbolo o nombre'; }
@@ -271,7 +271,7 @@
     celebrar(z, antes);
     if (!bordeAntes && sabeDonde(z) && !prog.avisoBorde && modo !== 'clase') {
       prog.avisoBorde = 1; guardar();
-      $('banda').insertAdjacentHTML('beforeend', '<span class="festejo borde">¡Ya sabes dónde está el ' + E[z - 1].n + '! Su casilla lleva borde blanco.</span>');
+      $('banda').insertAdjacentHTML('beforeend', '<span class="festejo borde">¡Ya sabes dónde está ' + M.el(z) + '! Su casilla lleva borde blanco.</span>');
     }
     botonPrincipal();
     if (!MOVIL()) $('btn-principal').focus();
@@ -279,9 +279,9 @@
   function corregirDonde() {
     var z = ej.z, t = ej.elegida;
     if (!t) return null;
-    if (t === z) return { r: 'ok', tit: '¡Ahí está!', linea: '<b>' + E[z - 1].s + '</b>, el ' + E[z - 1].n + ': ' + donde(z) + '.' };
+    if (t === z) return { r: 'ok', tit: '¡Ahí está!', linea: '<b>' + E[z - 1].s + '</b>, ' + M.el(z) + ': ' + donde(z) + '.' };
     var a = TP.pos(t), b = TP.pos(z), msj;
-    if (a[0] > 7 || b[0] > 7) msj = 'Has tocado el ' + E[t - 1].n + '. El ' + E[z - 1].n + ' está en ' + donde(z) + '.';
+    if (a[0] > 7 || b[0] > 7) msj = 'Has tocado ' + M.el(t) + '. ' + M.El(z) + ' está en ' + donde(z) + '.';
     else {
       var df = b[0] - a[0], dg = b[1] - a[1], partes = [];
       if (df) partes.push(Math.abs(df) + (Math.abs(df) === 1 ? ' fila' : ' filas') + (df > 0 ? ' más abajo' : ' más arriba'));
@@ -295,21 +295,21 @@
     if (!el) return null;
     var exp = { metal: 'a la izquierda de la escalera', 'no metal': 'a la derecha de la escalera', semimetal: 'pegado a la escalera' }[t];
     if (z === 1) exp = 'a la izquierda, pero es la excepción';
-    if (el === t) return { r: 'ok', tit: '¡Correcto!', linea: 'El ' + E[z - 1].n + ' es <b>' + t + '</b>: está ' + exp + '.' };
-    return { r: 'bad', tit: 'No', linea: 'El ' + E[z - 1].n + ' es <b>' + t + '</b>: está ' + exp + '.' };
+    if (el === t) return { r: 'ok', tit: '¡Correcto!', linea: M.El(z) + ' es <b>' + t + '</b>: está ' + exp + '.' };
+    return { r: 'bad', tit: 'No', linea: M.El(z) + ' es <b>' + t + '</b>: está ' + exp + '.' };
   }
   // La solución de cada ejercicio (Clase y «No lo sé»)
   function solucion(z, tipo) {
     var e = E[z - 1];
-    return { simbolo: '<b>' + e.s + '</b>, el ' + e.n, nombre: '<b>' + e.s + '</b> es el <b>' + e.n + '</b>', donde: 'El ' + e.n + ' está en <b>' + donde(z) + '</b>', cual: '<b>' + e.s + '</b>, el ' + e.n, familia: 'El ' + e.n + ' es de los <b>' + TP.FAM[TP.familia(z)].n.toLowerCase() + '</b>', metal: 'El ' + e.n + ' es <b>' + TP.tipoMetal(z) + '</b>', quien: '<b>' + e.s + '</b>, el ' + e.n }[tipo];
+    return { simbolo: '<b>' + e.s + '</b>, ' + M.el(z), nombre: '<b>' + e.s + '</b> es ' + M.art(z) + ' <b>' + e.n + '</b>', donde: M.El(z) + ' está en <b>' + donde(z) + '</b>', cual: '<b>' + e.s + '</b>, ' + M.el(z), familia: M.El(z) + ' es de los <b>' + TP.FAM[TP.familia(z)].n.toLowerCase() + '</b>', metal: M.El(z) + ' es <b>' + TP.tipoMetal(z) + '</b>', quien: '<b>' + e.s + '</b>, ' + M.el(z) }[tipo];
   }
   function donde(z) { var p = TP.pos(z); return p[0] > 7 ? 'en la fila de los ' + (p[0] === 9 ? 'lantánidos' : 'actínidos') + ' (periodo ' + TP.periodo(z) + ')' : 'grupo ' + p[1] + ', periodo ' + p[0]; }
   function corregirFamilia() {
     var z = ej.z, f = TP.familia(z), el = ej.famElegida;
     if (!el) return null;
-    if (el === f) return { r: 'ok', tit: '¡Correcto!', linea: 'El ' + E[z - 1].n + ' es de los <b>' + TP.FAM[f].n.toLowerCase() + '</b>.' };
+    if (el === f) return { r: 'ok', tit: '¡Correcto!', linea: M.El(z) + ' es de los <b>' + TP.FAM[f].n.toLowerCase() + '</b>.' };
     if (f === 'h') return { r: 'bad', tit: 'No: el hidrógeno va aparte', linea: 'Está en el grupo 1 por su único electrón, pero no es un metal: no es alcalino ni de ninguna familia.' };
-    return { r: 'bad', tit: 'No', linea: 'El ' + E[z - 1].n + ' es de los <b>' + TP.FAM[f].n.toLowerCase() + '</b> (' + TP.FAM[f].otros + ').' };
+    return { r: 'bad', tit: 'No', linea: M.El(z) + ' es de los <b>' + TP.FAM[f].n.toLowerCase() + '</b> (' + TP.FAM[f].otros + ').' };
   }
 
   function banda(res) {
@@ -487,7 +487,17 @@
     eq.querySelectorAll('.mas').forEach(function (b) { b.onclick = function () { clase.equipos[+b.dataset.i]++; pintarEquipos(); }; });
     eq.querySelectorAll('.menos').forEach(function (b) { b.onclick = function () { var i = +b.dataset.i; clase.equipos[i] = Math.max(0, clase.equipos[i] - 1); pintarEquipos(); }; });
     $('eq-n').textContent = clase.n;
+    ajustarBarra();
   }
+  // Si los equipos no caben a lo ancho (cada uno necesita unos 150 px), van en su propia fila
+  function ajustarBarra() {
+    var bc = $('barra-clase'); if (bc.hidden) return;
+    document.body.classList.remove('clase-2f');
+    var libre = bc.clientWidth - bc.querySelector('.reloj').offsetWidth - bc.querySelector('.num-equipos').offsetWidth - bc.querySelector('.controles-profe').offsetWidth - 48;
+    document.body.classList.toggle('clase-2f', libre / clase.n < 128);
+    medir();
+  }
+  window.addEventListener('resize', function () { if (modo === 'clase') ajustarBarra(); });
   $('eq-menos').onclick = function () { clase.n = Math.max(2, clase.n - 1); pintarEquipos(); };
   $('eq-mas').onclick = function () { clase.n = Math.min(6, clase.n + 1); while (clase.equipos.length < clase.n) clase.equipos.push(0); pintarEquipos(); };
   $('c-destapar').onclick = function () {
@@ -501,17 +511,34 @@
     pintarTabla(); porque({ r: 'ok' });
   };
   $('c-siguiente').onclick = function () { clase.tapado = true; pararReloj(); $('centro').classList.remove('destapado'); siguiente(); setTimeout(medir, 0); };
-  var relojC = null;
-  function pararReloj() { clearInterval(relojC); relojC = null; $('c-arco').style.strokeDashoffset = 0; $('c-seg').textContent = '30'; $('c-reloj').classList.remove('corre', 'fin'); }
+  // Cuenta atrás de 30 s: un toque empieza, otro pausa y otro sigue; al acabar, «¡Tiempo!» y
+  // un toque vuelve a empezar. Destapar y Siguiente la ponen otra vez a 30.
+  var relojC = null, resto = 30;
+  function pintarReloj(txt) {
+    $('c-seg').textContent = Math.ceil(resto); $('c-arco').style.strokeDashoffset = (238.8 * (1 - resto / 30)).toFixed(1);
+    $('c-estado').textContent = txt;
+  }
+  function pararReloj() { clearInterval(relojC); relojC = null; resto = 30; $('c-reloj').classList.remove('corre', 'fin', 'pausa'); pintarReloj('Toca para empezar'); }
   $('c-reloj').onclick = function () {
-    if (relojC) return pararReloj();
-    var t0 = Date.now(); $('c-reloj').classList.add('corre');
+    var r = $('c-reloj');
+    if (relojC) { clearInterval(relojC); relojC = null; r.classList.remove('corre'); r.classList.add('pausa'); pintarReloj('En pausa · toca para seguir'); return; }
+    if (resto <= 0) pararReloj();
+    r.classList.remove('pausa', 'fin'); r.classList.add('corre');
+    var t0 = Date.now(), desde = resto;
+    pintarReloj('Toca para pausar');
     relojC = setInterval(function () {
-      var q = Math.max(0, 30 - (Date.now() - t0) / 1000);
-      $('c-seg').textContent = Math.ceil(q); $('c-arco').style.strokeDashoffset = (238.8 * (1 - q / 30)).toFixed(1);
-      if (q <= 0) { clearInterval(relojC); relojC = null; $('c-reloj').classList.add('fin'); }
+      resto = Math.max(0, desde - (Date.now() - t0) / 1000);
+      pintarReloj('Toca para pausar');
+      if (resto <= 0) { clearInterval(relojC); relojC = null; r.classList.remove('corre'); r.classList.add('fin'); pintarReloj('¡Tiempo! · toca para repetir'); }
     }, 100);
   };
+  $('c-reiniciar').onclick = function () {
+    var b = $('c-reiniciar');
+    if (b.dataset.seguro !== '1') { b.dataset.seguro = '1'; b.textContent = '¿Seguro?'; setTimeout(function () { b.dataset.seguro = ''; b.textContent = 'Puntos a 0'; }, 3000); return; }
+    b.dataset.seguro = ''; b.textContent = 'Puntos a 0';
+    clase.equipos = clase.equipos.map(function () { return 0; }); pintarEquipos();
+  };
+
 
   // ---------- Cambiar de modo ----------
   function ponerModo(m) {
@@ -520,6 +547,7 @@
     document.querySelectorAll('.pestanas button').forEach(function (b) { var on = b.dataset.m === m; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); });
     document.body.classList.toggle('en-clase', m === 'clase');
     $('centro').classList.remove('destapado'); cerrarLupa();
+    if (m !== 'clase') document.body.classList.remove('clase-2f');
     document.body.classList.toggle('en-hoja', m === 'hoja');
     document.body.classList.toggle('en-reto', m === 'reto');
     $('barra-clase').hidden = m !== 'clase';

@@ -23,7 +23,7 @@ const buena = p => p.evaluate(() => {
   const t = document.getElementById('p-tipo').textContent, en = document.getElementById('enunciado').textContent, E = window.ELEMENTOS;
   const d = document.querySelector('#tabla .c.diana');
   const z = d ? +d.dataset.z : 0;
-  if (t === 'SÍMBOLO') { const n = en.replace('Símbolo del', '').trim(); return E.find(e => e.n === n).s; }
+  if (t === 'SÍMBOLO') { const n = en.replace(/Símbolo (del|de la)/, '').trim(); return E.find(e => e.n === n).s; }
   if (t === 'NOMBRE') { const s = en.match(/llama\s*(\S+)\s*\?/)[1]; return E.find(e => e.s === s).n; }
   if (t === '¿QUÉ ELEMENTO ES?') return E[z - 1].s;
   return null;
@@ -115,7 +115,7 @@ function fila(alumno, hace, pasa, p) { filas.push([alumno, hace, pasa + (p && p.
 // 16. Rocío: «¿Metal o no metal?» contestando siempre «metal»
 { const p = await pagina(false, '?tipos=metal&el=formular');
   const res = []; let esc = 0;
-  for (let i = 0; i < 8; i++) { const n = (await estado(p)).enun.replace('¿Qué es el', '').replace('?', '').trim(); await p.click('.fam-b[data-f="metal"]'); await p.waitForTimeout(80); const e = await estado(p); res.push(n + '→' + e.banda); esc = Math.max(esc, await p.evaluate(() => document.querySelectorAll('#tabla .flecha path').length)); await p.click('#btn-principal'); }
+  for (let i = 0; i < 8; i++) { const n = (await estado(p)).enun.replace(/¿Qué es (el|la)/, '').replace('?', '').trim(); await p.click('.fam-b[data-f="metal"]'); await p.waitForTimeout(80); const e = await estado(p); res.push(n + '→' + e.banda); esc = Math.max(esc, await p.evaluate(() => document.querySelectorAll('#tabla .flecha path').length)); await p.click('#btn-principal'); }
   fila('Rocío (metal o no metal, siempre «metal»)', '8 respuestas «Metal»', `${res.join(', ')}; escalera dibujada: ${esc ? 'sí' : 'no'}`, p); }
 // 17. Pablo pulsa «No lo sé» en todo
 { const p = await pagina(false, '?tipos=simbolo,donde,familia');
@@ -126,7 +126,7 @@ function fila(alumno, hace, pasa, p) { filas.push([alumno, hace, pasa + (p && p.
 // 18. Álex inventa los símbolos con el nombre en castellano
 { const p = await pagina(false, '?tipos=simbolo&el=Na,K,Fe,Ag');
   const inv = { sodio: 'So', potasio: 'Po', hierro: 'Hi', plata: 'Pl' }, res = [];
-  for (let i = 0; i < 4; i++) { const n = (await estado(p)).enun.replace('Símbolo del', '').trim(); await p.fill('#entrada', inv[n]); await p.keyboard.press('Enter'); const e = await estado(p); res.push(inv[n] + '→' + e.banda + (await p.evaluate(() => /latín/.test(document.getElementById('banda').textContent)) ? ' (explica el latín)' : '')); await p.keyboard.press('Enter'); }
+  for (let i = 0; i < 4; i++) { const n = (await estado(p)).enun.replace(/Símbolo (del|de la)/, '').trim(); await p.fill('#entrada', inv[n]); await p.keyboard.press('Enter'); const e = await estado(p); res.push(inv[n] + '→' + e.banda + (await p.evaluate(() => /latín/.test(document.getElementById('banda').textContent)) ? ' (explica el latín)' : '')); await p.keyboard.press('Enter'); }
   fila('Álex (So, Po, Hi, Pl)', 'símbolos sacados del castellano', res.join(', '), p); }
 // 19. Leo con la lupa del móvil
 { const p = await pagina(true, '?tipos=donde&el=Fe');
