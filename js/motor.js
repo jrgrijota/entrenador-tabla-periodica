@@ -27,6 +27,12 @@
     return d[m][n];
   }
   function nom(Z) { return E[Z - 1].n; }
+  // Artículo: todos los elementos son masculinos menos la plata
+  var FEM = { 47: 1 };
+  function art(Z) { return FEM[Z] ? 'la' : 'el'; }
+  function el(Z) { return art(Z) + ' ' + nom(Z); }
+  function El(Z) { var a = el(Z); return a[0].toUpperCase() + a.slice(1); }
+  function del(Z) { return FEM[Z] ? 'de la ' + nom(Z) : 'del ' + nom(Z); }
   function sim(Z) { return E[Z - 1].s; }
   var esc = function (s) { return String(s).replace(/[&<>]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]; }); };
 
@@ -48,19 +54,19 @@
   function simbolo(txt, Z) {
     var t = String(txt).trim(), s = sim(Z);
     if (!t) return { r: 'pista', tit: 'Escribe un símbolo', linea: 'Una o dos letras: la primera en mayúscula.' };
-    if (t === s) return { r: 'ok', tit: '¡Correcto!', linea: '<b>' + s + '</b> es el ' + nom(Z) + '.' };
+    if (t === s) return { r: 'ok', tit: '¡Correcto!', linea: '<b>' + s + '</b> es ' + el(Z) + '.' };
     if (t.toLowerCase() === s.toLowerCase()) {
       return { r: 'amb', tit: 'Casi: cuidado con la mayúscula', linea: 'Se escribe <b>' + s + '</b>: la primera letra en mayúscula' + (s.length > 1 ? ' y la segunda en minúscula' : '') + '.',
         nota: s.length > 1 && t === t.toUpperCase() ? 'Con las dos en mayúscula serían dos elementos: <b>' + t + '</b> se leería como ' + t.split('').map(function (l) { var z = porSimbolo(l, true); return z ? l + ' (' + nom(z) + ')' : l; }).join(' y ') + '.' : '' };
     }
     var z = porSimbolo(t, true), lat = inventado(t, Z) && E[Z - 1].so ? notaLatin(Z) : '';
-    if (z) return { r: 'bad', tit: 'No: ese es otro elemento', linea: '<b>' + esc(t) + '</b> es el ' + nom(z) + '. El ' + nom(Z) + ' es <b>' + s + '</b>.', nota: lat, otro: z };
+    if (z) return { r: 'bad', tit: 'No: ese es otro elemento', linea: '<b>' + esc(t) + '</b> es ' + el(z) + '. ' + El(Z) + ' es <b>' + s + '</b>.', nota: lat, otro: z };
     z = porSimbolo(t, false);
-    if (z) return { r: 'bad', tit: 'No', linea: 'Escrito bien, <b>' + sim(z) + '</b> es el ' + nom(z) + '. El ' + nom(Z) + ' es <b>' + s + '</b>.', nota: lat, otro: z };
+    if (z) return { r: 'bad', tit: 'No', linea: 'Escrito bien, <b>' + sim(z) + '</b> es ' + el(z) + '. ' + El(Z) + ' es <b>' + s + '</b>.', nota: lat, otro: z };
     z = porNombre(t);
     if (z === Z) return { r: 'pista', tit: 'Ese es su nombre', linea: 'Ahora escribe su <b>símbolo</b>: una o dos letras.' };
     if (z) return { r: 'pista', tit: 'Has escrito un nombre', linea: 'Aquí se pide el <b>símbolo</b>, una o dos letras.' };
-    return { r: 'bad', tit: 'No existe ese símbolo', linea: 'El ' + nom(Z) + ' es <b>' + s + '</b>.', nota: lat };
+    return { r: 'bad', tit: 'No existe ese símbolo', linea: El(Z) + ' es <b>' + s + '</b>.', nota: lat };
   }
 
   // Pide el nombre del elemento Z
@@ -79,12 +85,12 @@
     }
     if (porSimbolo(t, false) === Z && t.length <= 3) return { r: 'pista', tit: 'Ese es su símbolo', linea: 'Ahora escribe su <b>nombre</b>.' };
     var z = porNombre(t);
-    if (z) return { r: 'bad', tit: 'No: ese es otro elemento', linea: 'El ' + nom(z) + ' es <b>' + sim(z) + '</b>. <b>' + sim(Z) + '</b> es el <b>' + nom(Z) + '</b>.', otro: z };
+    if (z) return { r: 'bad', tit: 'No: ese es otro elemento', linea: El(z) + ' es <b>' + sim(z) + '</b>. <b>' + sim(Z) + '</b> es ' + art(Z) + ' <b>' + nom(Z) + '</b>.', otro: z };
     for (i = 0; i < buenos.length; i++) {
       var b = norm(buenos[i]);
       if (b.length >= 5 && distancia(n, b) === 1) return { r: 'amb', tit: 'Casi: revisa cómo se escribe', linea: 'Se escribe <b>' + buenos[i] + '</b>.' };
     }
-    return { r: 'bad', tit: 'No', linea: '<b>' + sim(Z) + '</b> es el <b>' + nom(Z) + '</b>.' };
+    return { r: 'bad', tit: 'No', linea: '<b>' + sim(Z) + '</b> es ' + art(Z) + ' <b>' + nom(Z) + '</b>.' };
   }
 
   // Vale el símbolo o el nombre («¿Qué elemento es?», «¿Quién soy?»)
@@ -95,5 +101,5 @@
     return nombre(t, Z);
   }
 
-  raiz.MOTOR = { simbolo: simbolo, nombre: nombre, cualquiera: cualquiera, norm: norm, porNombre: porNombre, porSimbolo: porSimbolo };
+  raiz.MOTOR = { art: art, el: el, El: El, del: del, simbolo: simbolo, nombre: nombre, cualquiera: cualquiera, norm: norm, porNombre: porNombre, porSimbolo: porSimbolo };
 })(typeof window !== 'undefined' ? window : globalThis);
