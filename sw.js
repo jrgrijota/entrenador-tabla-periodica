@@ -3,7 +3,7 @@
 // conexión o tarda más de 4 s, la copia guardada. Las estadísticas (GoatCounter)
 // no se guardan: sin conexión simplemente no se cuentan.
 // Al cambiar la lista de archivos, sube la versión de CACHE.
-var CACHE = 'entrenador-tabla-periodica-v3';
+var CACHE = 'entrenador-tabla-periodica-v4';
 var ARCHIVOS = [
   './',
   'app/icono-192.png',
@@ -17,9 +17,17 @@ var ARCHIVOS = [
   'js/app.js',
   'js/elementos.js',
   'js/hoja.js',
+  'js/i18n-ca.js',
+  'js/i18n-en.js',
+  'js/i18n-eu.js',
+  'js/i18n-gl.js',
+  'js/i18n-pt.js',
+  'js/i18n-va.js',
+  'js/lengua.js',
   'js/motor.js',
   'js/simulaciencia.js',
   'js/tabla.js',
+  '/simulacion-comun/v1/i18n.js',
   '/simulacion-comun/v1/sello.js',
   '/simulacion-comun/v1/estadisticas.js'
 ];

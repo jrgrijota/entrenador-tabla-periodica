@@ -3,7 +3,7 @@
 // tabla IUPAC de 18 columnas, lantánidos (57-71) y actínidos (89-103) en dos filas aparte.
 (function () {
   'use strict';
-  var E = window.ELEMENTOS;
+  var E = window.ELEMENTOS, tr = window.tr;
 
   // [fila, grupo]; lantánidos en la fila 9 y actínidos en la 10 (columnas 3 a 17)
   function pos(Z) {
@@ -16,7 +16,7 @@
   function periodo(Z) { var f = pos(Z)[0]; return f > 7 ? f - 3 : f; }
   function grupo(Z) { var p = pos(Z); return p[0] > 7 ? null : p[1]; }
   // Lo que dice el lector de pantalla de cada casilla (sin el elemento: eso lo añade la aplicación)
-  function lugar(Z) { var p = pos(Z); return p[0] > 7 ? 'fila de los ' + (p[0] === 9 ? 'lantánidos' : 'actínidos') + ', periodo ' + periodo(Z) : 'grupo ' + p[1] + ', periodo ' + p[0]; }
+  function lugar(Z) { var p = pos(Z); return p[0] > 7 ? tr(p[0] === 9 ? 'fila de los lantánidos' : 'fila de los actínidos') + ', ' + tr('periodo {p}', { p: periodo(Z) }) : tr('grupo {g}, periodo {p}', { g: p[1], p: p[0] }); }
   function zEn(f, g) { for (var z = 1; z <= 118; z++) { var p = pos(z); if (p[0] === f && p[1] === g) return z; } return null; }
 
   // Familias que se preguntan. Nombre más usado en los libros y otros nombres (para «Ver por qué»).
@@ -34,6 +34,7 @@
     act: { n: 'Actínidos', c: '#d77fe0', otros: 'la segunda fila de abajo, del 89 al 103' },
     h: { n: 'Ninguna: va aparte', c: '#e8eef5', otros: 'el hidrógeno no es de ninguna familia' },
   };
+  Object.keys(FAM).forEach(function (k) { FAM[k].n = tr(FAM[k].n); FAM[k].otros = tr(FAM[k].otros); });
   var ORDEN_FAM = ['alc', 'alt', 'tra', 'g13', 'g14', 'g15', 'g16', 'hal', 'gn', 'lan', 'act', 'h'];
   function familia(Z) {
     if (Z === 1) return 'h';
@@ -65,7 +66,8 @@
     17: { sello: 'mucho', tit: 'No metales muy reactivos y tóxicos: ganan un electrón (Cl⁻) y con los metales forman sales.', form: 'NaF · NaCl · NaBr' },
     18: { sello: 'mucho', tit: 'Gases de átomos sueltos que casi no reaccionan: tienen la última capa llena.', form: 'He · Ne · Ar' },
   };
-  var SELLO = { mucho: 'Se parecen mucho', algo: 'Se parecen algo', poco: 'Se parecen poco' };
+  Object.keys(GRUPO_TXT).forEach(function (g) { GRUPO_TXT[g].tit = tr(GRUPO_TXT[g].tit); });
+  var SELLO = { mucho: tr('Se parecen mucho'), algo: tr('Se parecen algo'), poco: tr('Se parecen poco') };
 
   // Símbolos que se confunden (misma primera letra)
   function parecidos(Z, elegidos) {
@@ -91,7 +93,7 @@
       h += '<button type="button" class="c" tabindex="-1" data-z="' + z + '" style="grid-area:' + fila + '/' + (ps[1] + 1) + '" aria-label="' + lugar(z) + '"><b></b></button>';
     }
     h += '<span class="marca-f" style="grid-area:7/4">57–71</span><span class="marca-f" style="grid-area:8/4">89–103</span>';
-    h += '<span class="franja-f" style="grid-area:10/4/11/19">57–71 · 89–103 · lantánidos y actínidos: no salen</span>';
+    h += '<span class="franja-f" style="grid-area:10/4/11/19">' + tr('57–71 · 89–103 · lantánidos y actínidos: no salen') + '</span>';
     if (op.hueco !== false) h += '<div class="hueco" style="grid-area:2/4/5/14"></div>';
     h += '<svg class="flecha" aria-hidden="true"></svg>';
     cont.innerHTML = h;

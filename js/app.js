@@ -1,7 +1,7 @@
 // Entrenador de la tabla periódica · la aplicación (Practicar, Reto y Clase; la Hoja está en hoja.js)
 (function () {
   'use strict';
-  var E = window.ELEMENTOS, TP = window.TP, M = window.MOTOR;
+  var E = window.ELEMENTOS, TP = window.TP, M = window.MOTOR, tr = window.tr, LANG = window.LENGUA.lang;
   var $ = function (id) { return document.getElementById(id); };
   var CLAVE = 'entrenador-tabla-periodica';
   var MOVIL = function () { return window.innerWidth <= 760; };
@@ -9,23 +9,23 @@
 
   // ---------- Tipos de ejercicio ----------
   var TIPOS = [
-    { id: 'simbolo', n: 'Escribe el símbolo', d: 'Te doy el nombre', p: 'SÍMBOLO' },
-    { id: 'nombre', n: 'Escribe el nombre', d: 'Te doy el símbolo', p: 'NOMBRE' },
-    { id: 'donde', n: '¿Dónde está?', d: 'Toca su casilla', p: '¿DÓNDE ESTÁ?' },
-    { id: 'cual', n: '¿Qué elemento es?', d: 'Se ilumina su casilla', p: '¿QUÉ ELEMENTO ES?' },
-    { id: 'familia', n: '¿De qué familia es?', d: 'Elige su familia', p: 'FAMILIA' },
-    { id: 'metal', n: '¿Metal o no metal?', d: 'La escalera de la tabla', p: '¿METAL O NO METAL?' },
-    { id: 'quien', n: '¿Quién soy?', d: 'Adivinanzas con pistas', p: '¿QUIÉN SOY?' },
+    { id: 'simbolo', n: tr('Escribe el símbolo'), d: tr('Te doy el nombre'), p: tr('SÍMBOLO') },
+    { id: 'nombre', n: tr('Escribe el nombre'), d: tr('Te doy el símbolo'), p: tr('NOMBRE') },
+    { id: 'donde', n: tr('¿Dónde está?'), d: tr('Toca su casilla'), p: tr('¿DÓNDE ESTÁ?') },
+    { id: 'cual', n: tr('¿Qué elemento es?'), d: tr('Se ilumina su casilla'), p: tr('¿QUÉ ELEMENTO ES?') },
+    { id: 'familia', n: tr('¿De qué familia es?'), d: tr('Elige su familia'), p: tr('FAMILIA') },
+    { id: 'metal', n: tr('¿Metal o no metal?'), d: tr('La escalera de la tabla'), p: tr('¿METAL O NO METAL?') },
+    { id: 'quien', n: tr('¿Quién soy?'), d: tr('Adivinanzas con pistas'), p: tr('¿QUIÉN SOY?') },
   ];
   var TIPO = {}; TIPOS.forEach(function (t) { TIPO[t.id] = t; });
 
   // ---------- Elementos: preajustes ----------
   function zs(l) { return l.map(function (s) { return M.porSimbolo(s, true); }); }
   var PRESETS = [
-    { id: 'basicos', n: 'Los básicos', l: function () { return zs(['H', 'He', 'Li', 'Be', 'B', 'C', 'N', 'O', 'F', 'Ne', 'Na', 'Mg', 'Al', 'Si', 'P', 'S', 'Cl', 'Ar', 'K', 'Ca', 'Fe', 'Cu', 'Zn', 'Ag', 'Au', 'Hg', 'Pb', 'Sn', 'Br', 'I']); } },
-    { id: 'formular', n: 'Para formular', l: function () { return zs(['H', 'Li', 'Na', 'K', 'Rb', 'Cs', 'Be', 'Mg', 'Ca', 'Sr', 'Ba', 'B', 'Al', 'C', 'Si', 'Sn', 'Pb', 'N', 'P', 'As', 'Sb', 'O', 'S', 'Se', 'Te', 'F', 'Cl', 'Br', 'I', 'He', 'Ne', 'Ar', 'Kr', 'Xe', 'Cr', 'Mn', 'Fe', 'Co', 'Ni', 'Cu', 'Zn', 'Ag', 'Au', 'Hg', 'Cd', 'Pt']); } },
-    { id: 'principales', n: 'Grupos 1, 2 y 13-18', l: function () { var r = []; for (var z = 1; z <= 86; z++) { var g = TP.grupo(z); if (g && (g <= 2 || g >= 13)) r.push(z); } return r; } },
-    { id: 'todos', n: 'Todos (118)', l: function () { var r = []; for (var z = 1; z <= 118; z++) r.push(z); return r; } },
+    { id: 'basicos', n: tr('Los básicos'), l: function () { return zs(['H', 'He', 'Li', 'Be', 'B', 'C', 'N', 'O', 'F', 'Ne', 'Na', 'Mg', 'Al', 'Si', 'P', 'S', 'Cl', 'Ar', 'K', 'Ca', 'Fe', 'Cu', 'Zn', 'Ag', 'Au', 'Hg', 'Pb', 'Sn', 'Br', 'I']); } },
+    { id: 'formular', n: tr('Para formular'), l: function () { return zs(['H', 'Li', 'Na', 'K', 'Rb', 'Cs', 'Be', 'Mg', 'Ca', 'Sr', 'Ba', 'B', 'Al', 'C', 'Si', 'Sn', 'Pb', 'N', 'P', 'As', 'Sb', 'O', 'S', 'Se', 'Te', 'F', 'Cl', 'Br', 'I', 'He', 'Ne', 'Ar', 'Kr', 'Xe', 'Cr', 'Mn', 'Fe', 'Co', 'Ni', 'Cu', 'Zn', 'Ag', 'Au', 'Hg', 'Cd', 'Pt']); } },
+    { id: 'principales', n: tr('Grupos 1, 2 y 13-18'), l: function () { var r = []; for (var z = 1; z <= 86; z++) { var g = TP.grupo(z); if (g && (g <= 2 || g >= 13)) r.push(z); } return r; } },
+    { id: 'todos', n: tr('Todos (118)'), l: function () { var r = []; for (var z = 1; z <= 118; z++) r.push(z); return r; } },
   ];
 
   // ---------- Estado ----------
@@ -82,12 +82,12 @@
       else if (ver) { c.classList.add('dom'); if (mostrarFam) c.style.setProperty('--fc', TP.FAM[fam].c); else c.classList.add('neutra'); }
       else c.classList.add('lv' + Math.min(lv, 2));
       b.textContent = ver ? E[z - 1].s : '';
-      c.setAttribute('aria-label', (ver ? E[z - 1].s + ', ' + E[z - 1].n + ', ' : '') + TP.lugar(z) + (en ? '' : ', no sale'));
+      c.setAttribute('aria-label', (ver ? E[z - 1].s + ', ' + E[z - 1].n + ', ' : '') + TP.lugar(z) + (en ? '' : ', ' + tr('no sale')));
       c.disabled = false;
     }
     if (ej) {
       var d = tabla.celdas[ej.z];
-      if (!ej.hecho && (ej.tipo === 'cual' || ej.tipo === 'familia' || ej.tipo === 'metal')) { d.classList.add('diana'); d.firstChild.textContent = ej.tipo === 'cual' ? '?' : E[ej.z - 1].s; d.setAttribute('aria-label', 'casilla iluminada, ' + TP.lugar(ej.z)); }
+      if (!ej.hecho && (ej.tipo === 'cual' || ej.tipo === 'familia' || ej.tipo === 'metal')) { d.classList.add('diana'); d.firstChild.textContent = ej.tipo === 'cual' ? '?' : E[ej.z - 1].s; d.setAttribute('aria-label', tr('casilla iluminada') + ', ' + TP.lugar(ej.z)); }
       if (ej.hecho) { d.classList.add('sol', ej.res === 'ok' ? 'bien' : ej.res === 'amb' ? 'casi' : 'mal'); d.style.setProperty('--fc', TP.FAM[TP.familia(ej.z)].c); d.firstChild.textContent = E[ej.z - 1].s; }
       if (ej.elegida && ej.elegida !== ej.z) { var t = tabla.celdas[ej.elegida]; t.classList.add(ej.hecho ? 'tocada-mal' : 'tocada'); if (!ej.hecho && MOVIL()) t.firstChild.textContent = ''; }
     }
@@ -99,12 +99,12 @@
       c.disabled = true;
     }
     var l = elegidos(), d = l.filter(dominado).length;
-    $('el-cuenta').innerHTML = '<b>' + nombrePreset() + '</b> (' + l.length + ') · ' + d + ' dominados';
+    $('el-cuenta').innerHTML = tr('<b>{p}</b> ({n}) · {d} dominados', { p: nombrePreset(), n: l.length, d: d });
   }
   function nombrePreset() {
     var l = elegidos().join(',');
     for (var i = 0; i < PRESETS.length; i++) if (PRESETS[i].l().sort(function (a, b) { return a - b; }).join(',') === l) return PRESETS[i].n;
-    return 'Tu selección';
+    return tr('Tu selección');
   }
 
   // Tamaño de las casillas: que la tabla quepa en lo que queda bajo la tarjeta
@@ -152,10 +152,10 @@
 
   function pistasQuien(z) {
     var e = E[z - 1], f = TP.familia(z), p = TP.periodo(z), l = [];
-    l.push('Me usan para: ' + e.u + '.');
-    if (e.est) l.push('A temperatura ambiente soy ' + (e.est === 'gas' ? 'un gas' : e.est === 'líquido' ? 'un líquido' : 'un sólido') + '.');
-    if (z === 1) l.push('Estoy arriba a la izquierda, solo, en el periodo 1.');
-    else l.push('Soy de los ' + TP.FAM[f].n.toLowerCase() + ' y estoy en el periodo ' + p + '.');
+    l.push(tr('Me usan para: {u}.', { u: e.u }));
+    if (e.est) l.push(tr(e.est === 'gas' ? 'A temperatura ambiente soy un gas.' : e.est === 'líquido' ? 'A temperatura ambiente soy un líquido.' : 'A temperatura ambiente soy un sólido.'));
+    if (z === 1) l.push(tr('Estoy arriba a la izquierda, solo, en el periodo 1.'));
+    else l.push(tr('Soy de los {f} y estoy en el periodo {p}.', { f: TP.FAM[f].n.toLowerCase(), p: p }));
     return l;
   }
 
@@ -164,22 +164,22 @@
   function mostrarEjercicio() {
     var t = TIPO[ej.tipo], e = E[ej.z - 1];
     $('p-tipo').textContent = t.p;
-    $('contador').textContent = modo === 'reto' ? '' : 'Ejercicio ' + cuenta;
+    $('contador').textContent = modo === 'reto' ? '' : tr('Ejercicio {n}', { n: cuenta });
     $('p-reto').hidden = modo !== 'reto';
-    if (modo === 'reto') $('p-reto').textContent = 'Reto · ' + (reto.i + 1) + ' de 10';
+    if (modo === 'reto') $('p-reto').textContent = tr('Reto · {n} de 10', { n: reto.i + 1 });
     var en = $('enunciado'), r = $('respuesta'), inp = $('entrada'), fb = $('familias-bot');
     en.className = 'enunciado'; r.className = 'respuesta'; inp.value = ''; inp.disabled = false;
     r.hidden = false; fb.hidden = true;
     $('banda').className = 'banda'; $('banda').innerHTML = '';
     var tap = modo === 'clase' && clase.tapado;
-    if (ej.tipo === 'simbolo') { en.innerHTML = '<span class="peq">Símbolo ' + (M.art(ej.z) === 'la' ? 'de la' : 'del') + '</span> ' + e.n; inp.placeholder = 'Su símbolo'; }
-    else if (ej.tipo === 'nombre') { en.innerHTML = '<span class="peq">¿Cómo se llama</span> <span class="simb">' + e.s + '</span><span class="peq">?</span>'; inp.placeholder = 'Su nombre'; }
-    else if (ej.tipo === 'donde') { en.innerHTML = '<span class="peq">¿Dónde está</span> ' + art(ej.z) + '<span class="peq">?</span>'; r.hidden = true; }
-    else if (ej.tipo === 'cual') { en.className = 'enunciado largo'; en.innerHTML = '¿Qué elemento hay en la casilla <span class="dorada">dorada</span>?'; inp.placeholder = 'Símbolo o nombre'; }
-    else if (ej.tipo === 'familia') { en.innerHTML = '<span class="peq">¿De qué familia es</span> ' + art(ej.z) + '<span class="peq">?</span>'; r.hidden = true; fb.hidden = false; pintarFamilias(); }
-    else if (ej.tipo === 'metal') { en.innerHTML = '<span class="peq">¿Qué es</span> ' + art(ej.z) + '<span class="peq">?</span>'; r.hidden = true; fb.hidden = false; pintarMetal(); }
-    else if (ej.tipo === 'quien') { en.className = 'enunciado quien'; en.innerHTML = '<span class="peq">¿Quién soy?</span><span class="pistas">' + ej.pistas.map(function (x) { return '<span>' + x + '</span>'; }).join('') + '</span>'; inp.placeholder = 'Símbolo o nombre'; }
-    if (ej.tipo === 'donde' && modo !== 'clase') { $('banda').className = 'banda guia'; $('banda').innerHTML = '<span class="txt"><span class="linea">' + (MOVIL() ? 'Toca su casilla en la tabla y luego «Confirmar».' : 'Toca su casilla en la tabla. También con el teclado: Tab, flechas e Intro.') + '</span></span>'; }
+    if (ej.tipo === 'simbolo') { en.innerHTML = tr('<span class="peq">Símbolo {de}</span>{esp}{n}', window.LENGUA.deArt(ej.z)); inp.placeholder = tr('Su símbolo'); }
+    else if (ej.tipo === 'nombre') { en.innerHTML = tr('<span class="peq">¿Cómo se llama</span> {s}<span class="peq">?</span>', { s: '<span class="simb">' + e.s + '</span>' }); inp.placeholder = tr('Su nombre'); }
+    else if (ej.tipo === 'donde') { en.innerHTML = tr('<span class="peq">¿Dónde está</span> {el}<span class="peq">?</span>', { el: art(ej.z) }); r.hidden = true; }
+    else if (ej.tipo === 'cual') { en.className = 'enunciado largo'; en.innerHTML = tr('¿Qué elemento hay en la casilla <span class="dorada">dorada</span>?'); inp.placeholder = tr('Símbolo o nombre'); }
+    else if (ej.tipo === 'familia') { en.innerHTML = tr('<span class="peq">¿De qué familia es</span> {el}<span class="peq">?</span>', { el: art(ej.z) }); r.hidden = true; fb.hidden = false; pintarFamilias(); }
+    else if (ej.tipo === 'metal') { en.innerHTML = tr('<span class="peq">¿Qué es</span> {el}<span class="peq">?</span>', { el: art(ej.z) }); r.hidden = true; fb.hidden = false; pintarMetal(); }
+    else if (ej.tipo === 'quien') { en.className = 'enunciado quien'; en.innerHTML = '<span class="peq">' + tr('¿Quién soy?') + '</span><span class="pistas">' + ej.pistas.map(function (x) { return '<span>' + x + '</span>'; }).join('') + '</span>'; inp.placeholder = tr('Símbolo o nombre'); }
+    if (ej.tipo === 'donde' && modo !== 'clase') { $('banda').className = 'banda guia'; $('banda').innerHTML = '<span class="txt"><span class="linea">' + tr(MOVIL() ? 'Toca su casilla en la tabla y luego «Confirmar».' : 'Toca su casilla en la tabla. También con el teclado: Tab, flechas e Intro.') + '</span></span>'; }
     if (modo === 'clase') { r.hidden = true; fb.hidden = ej.tipo !== 'familia' && ej.tipo !== 'metal'; }
     cerrarLupa();
     botonPrincipal();
@@ -201,7 +201,7 @@
   }
   function pintarMetal() {
     var fb = $('familias-bot');
-    fb.innerHTML = [['metal', 'Metal', '#9fb3c8'], ['no metal', 'No metal', '#86d94f'], ['semimetal', 'Semimetal', '#e0b084']].map(function (x) {
+    fb.innerHTML = [['metal', tr('Metal'), '#9fb3c8'], ['no metal', tr('No metal'), '#86d94f'], ['semimetal', tr('Semimetal'), '#e0b084']].map(function (x) {
       return '<button type="button" class="fam-b met" data-f="' + x[0] + '" style="--fc:' + x[2] + '"><i></i>' + x[1] + '</button>';
     }).join('');
     fb.querySelectorAll('.fam-b').forEach(function (b) { b.onclick = function () { if (ej.hecho || modo === 'clase') return; ej.famElegida = b.dataset.f; fb.querySelectorAll('.fam-b').forEach(function (x) { x.classList.toggle('on', x === b); }); comprobar(); }; });
@@ -212,10 +212,10 @@
     ns.hidden = modo === 'clase' || !ej || ej.hecho;
     if (modo === 'clase') { b.hidden = true; return; }
     b.hidden = false;
-    if (ej && ej.hecho) { b.innerHTML = (modo === 'reto' && reto.i >= 9 ? 'Ver resultado' : 'Siguiente →') + ' <span class="tecla-k">↵</span>'; b.disabled = false; return; }
+    if (ej && ej.hecho) { b.innerHTML = tr(modo === 'reto' && reto.i >= 9 ? 'Ver resultado' : 'Siguiente →') + ' <span class="tecla-k">↵</span>'; b.disabled = false; return; }
     if (ej && (ej.tipo === 'familia' || ej.tipo === 'metal')) { b.hidden = true; return; }
-    if (ej && ej.tipo === 'donde') { b.innerHTML = MOVIL() ? 'Confirmar' : 'Toca su casilla'; b.disabled = !(MOVIL() && ej.elegida); b.hidden = !MOVIL(); return; }
-    b.innerHTML = 'Comprobar <span class="tecla-k">↵</span>'; b.disabled = false;
+    if (ej && ej.tipo === 'donde') { b.innerHTML = tr(MOVIL() ? 'Confirmar' : 'Toca su casilla'); b.disabled = !(MOVIL() && ej.elegida); b.hidden = !MOVIL(); return; }
+    b.innerHTML = tr('Comprobar') + ' <span class="tecla-k">↵</span>'; b.disabled = false;
   }
 
   // ---------- Tocar la tabla ----------
@@ -227,8 +227,8 @@
       if (ej.prev === z) { comprobar(); return; }
       ej.prev = z;
       pintarTabla(); botonPrincipal(); abrirLupa(z);
-      var p = TP.pos(z), txt = p[0] > 7 ? 'fila de los ' + (p[0] === 9 ? 'lantánidos' : 'actínidos') : 'grupo ' + p[1] + ', periodo ' + p[0];
-      $('banda').className = 'banda pista'; $('banda').innerHTML = '<span class="txt"><span class="linea">Has elegido: <b>' + txt + '</b>. Toca otra vez o «Confirmar».</span></span>';
+      var p = TP.pos(z), txt = p[0] > 7 ? tr(p[0] === 9 ? 'fila de los lantánidos' : 'fila de los actínidos') : tr('grupo {g}, periodo {p}', { g: p[1], p: p[0] });
+      $('banda').className = 'banda pista'; $('banda').innerHTML = '<span class="txt"><span class="linea">' + tr('Has elegido: <b>{x}</b>. Toca otra vez o «Confirmar».', { x: txt }) + '</span></span>';
       return;
     }
     comprobar();
@@ -239,7 +239,7 @@
     if (!ej || ej.hecho) return;
     var z = ej.z, res;
     cerrarLupa();
-    if (noLoSe) { res = { r: 'bad', tit: 'Era esto', linea: solucion(z, ej.tipo) + '. Volverá a salir dentro de unos ejercicios.' }; ej.elegida = 0; }
+    if (noLoSe) { res = { r: 'bad', tit: tr('Era esto'), linea: solucion(z, ej.tipo) + '. ' + tr('Volverá a salir dentro de unos ejercicios.') }; ej.elegida = 0; }
     else if (ej.tipo === 'simbolo') res = M.simbolo($('entrada').value, z);
     else if (ej.tipo === 'nombre') res = M.nombre($('entrada').value, z);
     else if (ej.tipo === 'cual' || ej.tipo === 'quien') res = M.cualquiera($('entrada').value, z);
@@ -271,7 +271,7 @@
     celebrar(z, antes);
     if (!bordeAntes && sabeDonde(z) && !prog.avisoBorde && modo !== 'clase') {
       prog.avisoBorde = 1; guardar();
-      $('banda').insertAdjacentHTML('beforeend', '<span class="festejo borde">¡Ya sabes dónde está ' + M.el(z) + '! Su casilla lleva borde blanco.</span>');
+      $('banda').insertAdjacentHTML('beforeend', '<span class="festejo borde">' + tr('¡Ya sabes dónde está {el}! Su casilla lleva borde blanco.', { el: M.el(z) }) + '</span>');
     }
     botonPrincipal();
     if (!MOVIL()) $('btn-principal').focus();
@@ -279,37 +279,42 @@
   function corregirDonde() {
     var z = ej.z, t = ej.elegida;
     if (!t) return null;
-    if (t === z) return { r: 'ok', tit: '¡Ahí está!', linea: '<b>' + E[z - 1].s + '</b>, ' + M.el(z) + ': ' + donde(z) + '.' };
+    if (t === z) return { r: 'ok', tit: tr('¡Ahí está!'), linea: '<b>' + E[z - 1].s + '</b>, ' + M.el(z) + ': ' + donde(z) + '.' };
     var a = TP.pos(t), b = TP.pos(z), msj;
-    if (a[0] > 7 || b[0] > 7) msj = 'Has tocado ' + M.el(t) + '. ' + M.El(z) + ' está en ' + donde(z) + '.';
+    if (a[0] > 7 || b[0] > 7) msj = tr('Has tocado {el}. {El} está en {d}.', { el: M.el(t), El: M.El(z), d: donde(z) });
     else {
       var df = b[0] - a[0], dg = b[1] - a[1], partes = [];
-      if (df) partes.push(Math.abs(df) + (Math.abs(df) === 1 ? ' fila' : ' filas') + (df > 0 ? ' más abajo' : ' más arriba'));
-      if (dg) partes.push(Math.abs(dg) + (Math.abs(dg) === 1 ? ' columna' : ' columnas') + (dg > 0 ? ' a la derecha' : ' a la izquierda'));
-      msj = 'Has tocado el grupo ' + a[1] + ', periodo ' + a[0] + '. Está ' + partes.join(' y ') + ': ' + donde(z) + '.';
+      if (df) partes.push(tr(df === 1 ? '1 fila más abajo' : df === -1 ? '1 fila más arriba' : df > 0 ? '{n} filas más abajo' : '{n} filas más arriba', { n: Math.abs(df) }));
+      if (dg) partes.push(tr(dg === 1 ? '1 columna a la derecha' : dg === -1 ? '1 columna a la izquierda' : dg > 0 ? '{n} columnas a la derecha' : '{n} columnas a la izquierda', { n: Math.abs(dg) }));
+      msj = tr('Has tocado el grupo {g}, periodo {p}. Está {x}: {d}.', { g: a[1], p: a[0], x: partes.join(' ' + tr('y') + ' '), d: donde(z) });
     }
-    return { r: 'bad', tit: 'No, está en otra casilla', linea: msj };
+    return { r: 'bad', tit: tr('No, está en otra casilla'), linea: msj };
   }
   function corregirMetal() {
     var z = ej.z, t = TP.tipoMetal(z), el = ej.famElegida;
     if (!el) return null;
-    var exp = { metal: 'a la izquierda de la escalera', 'no metal': 'a la derecha de la escalera', semimetal: 'pegado a la escalera' }[t];
-    if (z === 1) exp = 'a la izquierda, pero es la excepción';
-    if (el === t) return { r: 'ok', tit: '¡Correcto!', linea: M.El(z) + ' es <b>' + t + '</b>: está ' + exp + '.' };
-    return { r: 'bad', tit: 'No', linea: M.El(z) + ' es <b>' + t + '</b>: está ' + exp + '.' };
+    var exp = tr({ metal: 'a la izquierda de la escalera', 'no metal': 'a la derecha de la escalera', semimetal: 'pegado a la escalera' }[t]);
+    if (z === 1) exp = tr('a la izquierda, pero es la excepción');
+    if (el === t) return { r: 'ok', tit: tr('¡Correcto!'), linea: tr('{El} es <b>{t}</b>: está {x}.', { El: M.El(z), t: tr(t), x: exp }) };
+    return { r: 'bad', tit: tr('No'), linea: tr('{El} es <b>{t}</b>: está {x}.', { El: M.El(z), t: tr(t), x: exp }) };
   }
   // La solución de cada ejercicio (Clase y «No lo sé»)
   function solucion(z, tipo) {
     var e = E[z - 1];
-    return { simbolo: '<b>' + e.s + '</b>, ' + M.el(z), nombre: '<b>' + e.s + '</b> es ' + M.art(z) + ' <b>' + e.n + '</b>', donde: M.El(z) + ' está en <b>' + donde(z) + '</b>', cual: '<b>' + e.s + '</b>, ' + M.el(z), familia: M.El(z) + ' es de los <b>' + TP.FAM[TP.familia(z)].n.toLowerCase() + '</b>', metal: M.El(z) + ' es <b>' + TP.tipoMetal(z) + '</b>', quien: '<b>' + e.s + '</b>, ' + M.el(z) }[tipo];
+    var corta = '<b>' + e.s + '</b>, ' + M.el(z);
+    if (tipo === 'nombre') return tr('<b>{s}</b> es {el}', { s: e.s, el: M.elB(z) });
+    if (tipo === 'donde') return tr('{El} está en <b>{d}</b>', { El: M.El(z), d: donde(z) });
+    if (tipo === 'familia') return TP.familia(z) === 'h' ? tr('El hidrógeno <b>no es de ninguna familia</b>: va aparte') : tr('{El} es de los <b>{f}</b>', { El: M.El(z), f: TP.FAM[TP.familia(z)].n.toLowerCase() });
+    if (tipo === 'metal') return tr('{El} es <b>{t}</b>', { El: M.El(z), t: tr(TP.tipoMetal(z)) });
+    return corta;
   }
-  function donde(z) { var p = TP.pos(z); return p[0] > 7 ? 'en la fila de los ' + (p[0] === 9 ? 'lantánidos' : 'actínidos') + ' (periodo ' + TP.periodo(z) + ')' : 'grupo ' + p[1] + ', periodo ' + p[0]; }
+  function donde(z) { var p = TP.pos(z); return p[0] > 7 ? tr(p[0] === 9 ? 'la fila de los lantánidos (periodo {p})' : 'la fila de los actínidos (periodo {p})', { p: TP.periodo(z) }) : tr('grupo {g}, periodo {p}', { g: p[1], p: p[0] }); }
   function corregirFamilia() {
     var z = ej.z, f = TP.familia(z), el = ej.famElegida;
     if (!el) return null;
-    if (el === f) return { r: 'ok', tit: '¡Correcto!', linea: M.El(z) + ' es de los <b>' + TP.FAM[f].n.toLowerCase() + '</b>.' };
-    if (f === 'h') return { r: 'bad', tit: 'No: el hidrógeno va aparte', linea: 'Está en el grupo 1 por su único electrón, pero no es un metal: no es alcalino ni de ninguna familia.' };
-    return { r: 'bad', tit: 'No', linea: M.El(z) + ' es de los <b>' + TP.FAM[f].n.toLowerCase() + '</b> (' + TP.FAM[f].otros + ').' };
+    if (el === f) return { r: 'ok', tit: tr('¡Correcto!'), linea: f === 'h' ? tr('El hidrógeno <b>no es de ninguna familia</b>: va aparte') + '.' : tr('{El} es de los <b>{f}</b>', { El: M.El(z), f: TP.FAM[f].n.toLowerCase() }) + '.' };
+    if (f === 'h') return { r: 'bad', tit: tr('No: el hidrógeno va aparte'), linea: tr('Está en el grupo 1 por su único electrón, pero no es un metal: no es alcalino ni de ninguna familia.') };
+    return { r: 'bad', tit: tr('No'), linea: tr('{El} es de los <b>{f}</b>', { El: M.El(z), f: TP.FAM[f].n.toLowerCase() }) + ' (' + TP.FAM[f].otros + ').' };
   }
 
   function banda(res) {
@@ -329,7 +334,7 @@
   function huecoReposo() {
     if (modo === 'clase') return '';
     var l = elegidos(), d = l.filter(dominado).length;
-    return '<div class="reposo-n"><b>' + d + '</b><span>de ' + l.length + '</span></div><div class="reposo-t"><b>Tu tabla</b><span>Se colorea al acertar tres veces su símbolo o su nombre; el borde blanco, cuando ya sabes dónde está.</span><div class="barra-dom"><i style="width:' + (l.length ? Math.round(100 * d / l.length) : 0) + '%"></i></div></div>';
+    return '<div class="reposo-n"><b>' + d + '</b><span>' + tr('de {n}', { n: l.length }) + '</span></div><div class="reposo-t"><b>' + tr('Tu tabla') + '</b><span>' + tr('Se colorea al acertar tres veces su símbolo o su nombre; el borde blanco, cuando ya sabes dónde está.') + '</span><div class="barra-dom"><i style="width:' + (l.length ? Math.round(100 * d / l.length) : 0) + '%"></i></div></div>';
   }
   function colocarPorque() {
     if (!porqueHTML) return;
@@ -345,56 +350,56 @@
   }
   function porque(res) {
     var z = ej.z, e = E[z - 1], f = TP.familia(z), g = TP.grupo(z), p = TP.periodo(z), pos = TP.pos(z), fam = TP.FAM[f];
-    var cab = '<div class="pq-cab"><span class="pq-sim" style="--fc:' + fam.c + '"><small>' + z + '</small>' + e.s + '</span><span class="pq-nom"><b>' + e.n + '</b><span>' + (g ? 'grupo ' + g + ' · ' : '') + 'periodo ' + p + ' · ' + (f === 'h' ? 'no metal, va aparte' : fam.n.toLowerCase()) + '</span></span></div>';
+    var cab = '<div class="pq-cab"><span class="pq-sim" style="--fc:' + fam.c + '"><small>' + z + '</small>' + e.s + '</span><span class="pq-nom"><b>' + e.n + '</b><span>' + (g ? tr('grupo {g}', { g: g }) + ' · ' : '') + tr('periodo {p}', { p: p }) + ' · ' + (f === 'h' ? tr('no metal, va aparte') : fam.n.toLowerCase()) + '</span></span></div>';
     var L = [], dib = '';
     if (ej.tipo === 'simbolo' || ej.tipo === 'nombre' || ej.tipo === 'cual' || ej.tipo === 'quien') {
-      if (e.so) L.push('<b>' + e.s + '</b> viene de <i>' + e.so + '</i>.');
-      else L.push('<b>' + e.s + '</b> sale de su nombre: ' + (e.s.length === 1 ? 'la inicial de «' + e.n + '»' : 'la inicial de «' + e.n + '» y otra de sus letras') + '.');
+      if (e.so) L.push(tr('<b>{s}</b> viene de <i>{so}</i>.', { s: e.s, so: e.so }));
+      else L.push(tr(e.s.length === 1 ? '<b>{s}</b> sale de su nombre: la inicial de «{n}».' : '<b>{s}</b> sale de su nombre: la inicial de «{n}» y otra de sus letras.', { s: e.s, n: e.n }));
       var par = TP.parecidos(z, cfg.el).slice(0, 4);
       if (ej.tipo === 'cual' || ej.tipo === 'quien') { /* sin confusiones: la posición va debajo */ }
-      else if (par.length) L.push('No lo confundas: ' + par.map(function (x) { return '<b>' + E[x - 1].s + '</b> ' + E[x - 1].n; }).join(' · ') + '.');
-      else L.push('Primera letra en mayúscula; si hay segunda, en minúscula.');
+      else if (par.length) L.push(tr('No lo confundas:') + ' ' + par.map(function (x) { return '<b>' + E[x - 1].s + '</b> ' + E[x - 1].n; }).join(' · ') + '.');
+      else L.push(tr('Primera letra en mayúscula; si hay segunda, en minúscula.'));
     }
     var corto = ej.tipo === 'cual' || ej.tipo === 'quien';
     if (ej.tipo === 'metal') {
       var tm = TP.tipoMetal(z);
-      if (z === 1) L.push('<b>La excepción:</b> está arriba a la izquierda por su único electrón, pero es un gas y no metal. Por eso va rodeado aparte.');
-      else if (tm === 'metal') L.push('<b>Metal</b>: a la izquierda y debajo de la escalera dorada, como tres de cada cuatro elementos. Brillan, conducen la electricidad y el calor y se pueden estirar en hilos y láminas.' + (z === 80 ? ' El mercurio es el único líquido.' : ''));
-      else if (tm === 'no metal') L.push('<b>No metal</b>: a la derecha y encima de la escalera. No brillan y casi todos conducen mal; muchos son gases.' + (z === 6 ? ' El grafito, una forma del carbono, sí conduce.' : ''));
-      else L.push('<b>Semimetal</b>: pegado a la escalera. Brilla como un metal pero conduce a medias; el silicio de los chips es el más famoso.');
-      L.push('Aquí cuentan como semimetales B, Si, Ge, As, Sb y Te. La frontera es difusa: hay libros que añaden el polonio o el astato.');
+      if (z === 1) L.push(tr('<b>La excepción:</b> está arriba a la izquierda por su único electrón, pero es un gas y no metal. Por eso va rodeado aparte.'));
+      else if (tm === 'metal') L.push(tr('<b>Metal</b>: a la izquierda y debajo de la escalera dorada, como tres de cada cuatro elementos. Brillan, conducen la electricidad y el calor y se pueden estirar en hilos y láminas.') + (z === 80 ? ' ' + tr('El mercurio es el único líquido.') : ''));
+      else if (tm === 'no metal') L.push(tr('<b>No metal</b>: a la derecha y encima de la escalera. No brillan y casi todos conducen mal; muchos son gases.') + (z === 6 ? ' ' + tr('El grafito, una forma del carbono, sí conduce.') : ''));
+      else L.push(tr('<b>Semimetal</b>: pegado a la escalera. Brilla como un metal pero conduce a medias; el silicio de los chips es el más famoso.'));
+      L.push(tr('Aquí cuentan como semimetales B, Si, Ge, As, Sb y Te. La frontera es difusa: hay libros que añaden el polonio o el astato.'));
     }
-    var pd = z === 46 ? ' (excepción: el paladio solo tiene 4 capas ocupadas; su 5.ª está vacía, 4d¹⁰)' : '';
+    var pd = z === 46 ? ' ' + tr('(excepción: el paladio solo tiene 4 capas ocupadas; su 5.ª está vacía, 4d¹⁰)') : '';
     if (ej.tipo === 'metal') { /* la escalera ya lo explica */ }
     else if (corto && pos[0] <= 7) {
       var vv = TP.ultimaCapa(z);
-      L.push(cfg.capas ? '<b>Periodo ' + p + '</b>: ' + p + (p === 1 ? ' capa' : ' capas') + pd + ' · <b>grupo ' + g + '</b>: ' + (z === 2 ? 'capa llena' : vv ? vv + (vv === 1 ? ' electrón' : ' electrones') + ' en la última' : 'metal de transición') + '.' : 'Fila (periodo) ' + p + ', columna (grupo) ' + g + '.');
+      L.push(cfg.capas ? tr('<b>Periodo {p}</b>: {c} · <b>grupo {g}</b>: {x}.', { p: p, g: g, c: tr(p === 1 ? '1 capa' : '{n} capas', { n: p }) + pd, x: z === 2 ? tr('capa llena') : vv ? tr(vv === 1 ? '1 electrón en la última' : '{n} electrones en la última', { n: vv }) : tr('metal de transición') }) : tr('Fila (periodo) {p}, columna (grupo) {g}.', { p: p, g: g }));
     } else if (ej.tipo === 'donde' || corto) {
-      if (pos[0] > 7) L.push('Su sitio real está en el periodo ' + p + ', entre el ' + (p === 6 ? 'bario y el hafnio' : 'radio y el rutherfordio') + '; esta fila va aparte para que la tabla no tenga 32 columnas.');
+      if (pos[0] > 7) L.push(tr(p === 6 ? 'Su sitio real está en el periodo 6, entre el bario y el hafnio; esta fila va aparte para que la tabla no tenga 32 columnas.' : 'Su sitio real está en el periodo 7, entre el radio y el rutherfordio; esta fila va aparte para que la tabla no tenga 32 columnas.'));
       else if (cfg.capas) {
         var v = TP.ultimaCapa(z);
-        if (z === 46) L.push('<b>Periodo 5</b>, aunque es una excepción: sus electrones solo ocupan 4 capas (4d¹⁰) y la 5.ª queda vacía. Su sitio lo marcan sus vecinos.');
-        else L.push('<b>Periodo ' + p + '</b>: sus electrones ocupan ' + p + (p === 1 ? ' capa' : ' capas') + '.');
-        if (z === 2) L.push('<b>Grupo 18</b> aunque tiene 2 electrones: su única capa está llena, como la de los gases nobles.');
-        else if (v) L.push('<b>Grupo ' + g + '</b>: ' + v + (v === 1 ? ' electrón' : ' electrones') + ' en la última capa' + (g >= 13 ? ' (grupo ' + g + ' → ' + g + ' − 10 = ' + v + ')' : '') + '.');
-        else L.push('<b>Grupo ' + g + '</b>, metal de transición: se va llenando una capa interior; la última suele tener 2 electrones.');
+        if (z === 46) L.push(tr('<b>Periodo 5</b>, aunque es una excepción: sus electrones solo ocupan 4 capas (4d¹⁰) y la 5.ª queda vacía. Su sitio lo marcan sus vecinos.'));
+        else L.push(tr(p === 1 ? '<b>Periodo 1</b>: sus electrones ocupan 1 capa.' : '<b>Periodo {p}</b>: sus electrones ocupan {p} capas.', { p: p }));
+        if (z === 2) L.push(tr('<b>Grupo 18</b> aunque tiene 2 electrones: su única capa está llena, como la de los gases nobles.'));
+        else if (v) L.push(tr(v === 1 ? '<b>Grupo {g}</b>: 1 electrón en la última capa.' : g >= 13 ? '<b>Grupo {g}</b>: {v} electrones en la última capa (grupo {g} → {g} − 10 = {v}).' : '<b>Grupo {g}</b>: {v} electrones en la última capa.', { g: g, v: v }));
+        else L.push(tr('<b>Grupo {g}</b>, metal de transición: se va llenando una capa interior; la última suele tener 2 electrones.', { g: g }));
         dib = atomo(z);
       } else {
         var arr = TP.zEn(pos[0] - 1, pos[1]), aba = TP.zEn(pos[0] + 1, pos[1]), izq = TP.zEn(pos[0], pos[1] - 1), der = TP.zEn(pos[0], pos[1] + 1);
-        L.push('Fila (periodo) ' + p + ', columna (grupo) ' + g + '.');
+        L.push(tr('Fila (periodo) {p}, columna (grupo) {g}.', { p: p, g: g }));
         var v2 = [];
-        if (arr && arr !== z) v2.push('encima, el <b>' + E[arr - 1].s + '</b>'); if (aba && pos[0] < 7) v2.push('debajo, el <b>' + E[aba - 1].s + '</b>');
-        if (izq) v2.push('a su izquierda, el <b>' + E[izq - 1].s + '</b>'); else if (der) v2.push('a su derecha, el <b>' + E[der - 1].s + '</b>');
-        if (v2.length) L.push('Vecinos: ' + v2.join('; ') + '.');
+        if (arr && arr !== z) v2.push(tr('encima, el <b>{s}</b>', { s: E[arr - 1].s })); if (aba && pos[0] < 7) v2.push(tr('debajo, el <b>{s}</b>', { s: E[aba - 1].s }));
+        if (izq) v2.push(tr('a su izquierda, el <b>{s}</b>', { s: E[izq - 1].s })); else if (der) v2.push(tr('a su derecha, el <b>{s}</b>', { s: E[der - 1].s }));
+        if (v2.length) L.push(tr('Vecinos: {x}.', { x: v2.join('; ') }));
       }
     }
     if (ej.tipo === 'familia' || ej.tipo === 'donde' && !cfg.capas) {
       if (ej.tipo === 'metal') { /* nada */ }
-      else if (f === 'h') L.push('<b>La excepción:</b> está en el grupo 1 por su único electrón, pero es un gas, no un metal.');
-      else if (g && TP.GRUPO_TXT[g]) { var gt = TP.GRUPO_TXT[g]; L.push('<span class="sello-fam ' + gt.sello + '">' + TP.SELLO[gt.sello] + '</span> ' + gt.tit); if (ej.tipo === 'familia' && gt.sello !== 'poco') L.push('Misma fórmula en todo el grupo: ' + gt.form + '.'); }
-      else if (f === 'tra') L.push('Grupos 3 a 12: todos son metales y buenos conductores; casi todos son duros (el mercurio es líquido) y muchos forman compuestos de colores.');
-      else if (f === 'lan') L.push('Se parecen tanto entre sí que costó un siglo separarlos. Imanes, pantallas y láseres.');
-      else if (f === 'act') L.push('Todos son radiactivos; del neptunio en adelante casi todos se fabrican en laboratorio.');
+      else if (f === 'h') L.push(tr('<b>La excepción:</b> está en el grupo 1 por su único electrón, pero es un gas, no un metal.'));
+      else if (g && TP.GRUPO_TXT[g]) { var gt = TP.GRUPO_TXT[g]; L.push('<span class="sello-fam ' + gt.sello + '">' + TP.SELLO[gt.sello] + '</span> ' + gt.tit); if (ej.tipo === 'familia' && gt.sello !== 'poco') L.push(tr('Misma fórmula en todo el grupo: {f}.', { f: gt.form })); }
+      else if (f === 'tra') L.push(tr('Grupos 3 a 12: todos son metales y buenos conductores; casi todos son duros (el mercurio es líquido) y muchos forman compuestos de colores.'));
+      else if (f === 'lan') L.push(tr('Se parecen tanto entre sí que costó un siglo separarlos. Imanes, pantallas y láseres.'));
+      else if (f === 'act') L.push(tr('Todos son radiactivos; del neptunio en adelante casi todos se fabrican en laboratorio.'));
     }
     if (ej.tipo === 'metal') setTimeout(function () { if (ej && ej.hecho && ej.tipo === 'metal') tabla.escalera(); }, 30);
     porqueHTML = '<div class="pq ' + res.r + '">' + cab + '<div class="pq-cuerpo">' + (dib ? '<div class="pq-dib">' + dib + '</div>' : '') + '<ul>' + L.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ul></div></div>';
@@ -408,7 +413,7 @@
     if (l.length < 2 || !l.every(dominado) || (prog.fam || {})[f]) return;
     prog.fam = prog.fam || {}; prog.fam[f] = 1; guardar();
     var b = $('banda');
-    b.insertAdjacentHTML('beforeend', '<span class="festejo" style="--fc:' + TP.FAM[f].c + '">¡' + TP.FAM[f].n + ' completos!</span>');
+    b.insertAdjacentHTML('beforeend', '<span class="festejo" style="--fc:' + TP.FAM[f].c + '">' + tr('¡{f} completos!', { f: TP.FAM[f].n }) + '</span>');
     if (!reducido) l.forEach(function (x, i) { var c = tabla.celdas[x]; setTimeout(function () { c.classList.add('destello'); setTimeout(function () { c.classList.remove('destello'); }, 700); }, i * 60); });
   }
 
@@ -444,7 +449,7 @@
       h += '<button type="button" class="lp-c ' + c.className.replace(/\b(c|tocada|tocada-mal)\b/g, '') + (n === z ? ' elegida' : '') + '" data-z="' + n + '" style="' + (c.getAttribute('style') || '').replace(/grid-area:[^;]+;?/, '') + '" aria-label="' + TP.lugar(n) + '">' + c.textContent + '<small>' + (TP.pos(n)[0] > 7 ? '' : 'G' + TP.pos(n)[1] + ' · P' + TP.pos(n)[0]) + '</small></button>';
     }
     }
-    l.innerHTML = '<div class="lp-rej">' + h + '</div><p>Toca otra para cambiar; la del centro otra vez para confirmar.</p><button type="button" class="lp-x" aria-label="Cerrar la lupa">✕</button>';
+    l.innerHTML = '<div class="lp-rej">' + h + '</div><p>' + tr('Toca otra para cambiar; la del centro otra vez para confirmar.') + '</p><button type="button" class="lp-x" aria-label="' + tr('Cerrar la lupa') + '">✕</button>';
     l.hidden = false;
     var r = l.getBoundingClientRect();
     if (r.bottom > window.innerHeight) window.scrollBy({ top: r.bottom - window.innerHeight + 10, behavior: reducido ? 'auto' : 'smooth' });
@@ -465,16 +470,16 @@
     var t = Date.now() - reto.t0, a = reto.aciertos, rec = prog.reto, nuevo = !rec || a > rec.a || (a === rec.a && t < rec.t);
     if (nuevo) { prog.reto = { a: a, t: t }; guardar(); }
     ej = null; pintarTabla(); limpiarPorque();
-    $('p-tipo').textContent = 'RETO TERMINADO'; $('p-reto').hidden = true; $('contador').textContent = '';
-    $('enunciado').innerHTML = a + ' de 10 <span class="peq">en ' + tiempo(t) + '</span>';
+    $('p-tipo').textContent = tr('RETO TERMINADO'); $('p-reto').hidden = true; $('contador').textContent = '';
+    $('enunciado').innerHTML = tr('{a} de 10 <span class="peq">en {t}</span>', { a: a, t: tiempo(t) });
     $('respuesta').hidden = true; $('familias-bot').hidden = true;
     var b = $('banda');
     b.className = 'banda ' + (a >= 8 ? 'ok' : a >= 5 ? 'amb' : 'bad');
-    b.innerHTML = '<span class="ic" aria-hidden="true">' + (a >= 8 ? '★' : a >= 5 ? '!' : '↺') + '</span><span class="txt"><span class="tit">' + (a === 10 ? '¡Perfecto!' : a >= 8 ? '¡Muy bien!' : a >= 5 ? 'Vas bien' : 'Sigue practicando') + '</span>' +
-      (reto.fallos.length ? '<span class="linea">Repasa: ' + reto.fallos.filter(function (f, i, l) { return l.findIndex(function (g) { return g.z === f.z; }) === i; }).map(function (f) { return '<b>' + E[f.z - 1].s + '</b> ' + E[f.z - 1].n; }).join(' · ') + '</span>' : '<span class="linea">Sin un solo fallo.</span>') +
-      '<span class="nota">' + (nuevo ? (rec ? '<b>¡Nuevo récord!</b> Antes: ' + rec.a + ' de 10 en ' + tiempo(rec.t) + '.' : 'Tu primer reto: ya tienes marca que batir.') : 'Tu mejor reto: ' + rec.a + ' de 10 en ' + tiempo(rec.t) + '. Cuentan primero los aciertos; a igualdad, el tiempo.') + '</span></span>';
+    b.innerHTML = '<span class="ic" aria-hidden="true">' + (a >= 8 ? '★' : a >= 5 ? '!' : '↺') + '</span><span class="txt"><span class="tit">' + tr(a === 10 ? '¡Perfecto!' : a >= 8 ? '¡Muy bien!' : a >= 5 ? 'Vas bien' : 'Sigue practicando') + '</span>' +
+      (reto.fallos.length ? '<span class="linea">' + tr('Repasa:') + ' ' + reto.fallos.filter(function (f, i, l) { return l.findIndex(function (g) { return g.z === f.z; }) === i; }).map(function (f) { return '<b>' + E[f.z - 1].s + '</b> ' + E[f.z - 1].n; }).join(' · ') + '</span>' : '<span class="linea">' + tr('Sin un solo fallo.') + '</span>') +
+      '<span class="nota">' + (nuevo ? (rec ? tr('<b>¡Nuevo récord!</b> Antes: {a} de 10 en {t}.', { a: rec.a, t: tiempo(rec.t) }) : tr('Tu primer reto: ya tienes marca que batir.')) : tr('Tu mejor reto: {a} de 10 en {t}. Cuentan primero los aciertos; a igualdad, el tiempo.', { a: rec.a, t: tiempo(rec.t) })) + '</span></span>';
     reto.fallos.forEach(function (f) { tabla.celdas[f.z].classList.add('repasa'); });
-    $('btn-principal').hidden = false; $('btn-principal').innerHTML = 'Otro reto'; $('btn-principal').onclick = function () { $('btn-principal').onclick = principalNormal; empezarReto(); };
+    $('btn-principal').hidden = false; $('btn-principal').innerHTML = tr('Otro reto'); $('btn-principal').onclick = function () { $('btn-principal').onclick = principalNormal; empezarReto(); };
   }
   var principalNormal = $('btn-principal').onclick;
 
@@ -482,7 +487,7 @@
   function pintarEquipos() {
     var eq = $('equipos'), colores = ['#ff6b6b', '#58b9ff', '#86d94f', '#ffd84a', '#a97cff', '#ff9f43'];
     eq.innerHTML = clase.equipos.slice(0, clase.n).map(function (p, i) {
-      return '<div class="equipo" style="--ec:' + colores[i] + '"><span class="n">Equipo ' + (i + 1) + '</span><b class="p">' + p + '</b><button type="button" class="mas" data-i="' + i + '" aria-label="Un punto al equipo ' + (i + 1) + '">+1</button><button type="button" class="menos" data-i="' + i + '" aria-label="Quitar un punto al equipo ' + (i + 1) + '">−</button></div>';
+      return '<div class="equipo" style="--ec:' + colores[i] + '"><span class="n">' + tr('Equipo {n}', { n: i + 1 }) + '</span><b class="p">' + p + '</b><button type="button" class="mas" data-i="' + i + '" aria-label="' + tr('Un punto al equipo {n}', { n: i + 1 }) + '">+1</button><button type="button" class="menos" data-i="' + i + '" aria-label="' + tr('Quitar un punto al equipo {n}', { n: i + 1 }) + '">−</button></div>';
     }).join('');
     eq.querySelectorAll('.mas').forEach(function (b) { b.onclick = function () { clase.equipos[+b.dataset.i]++; pintarEquipos(); }; });
     eq.querySelectorAll('.menos').forEach(function (b) { b.onclick = function () { var i = +b.dataset.i; clase.equipos[i] = Math.max(0, clase.equipos[i] - 1); pintarEquipos(); }; });
@@ -506,7 +511,7 @@
     var z = ej.z;
     ej.hecho = true; ej.res = 'ok'; ej.elegida = 0;
     $('centro').classList.add('destapado');
-    banda({ r: 'ok', tit: 'Solución', linea: solucion(z, ej.tipo) + '.' });
+    banda({ r: 'ok', tit: tr('Solución'), linea: solucion(z, ej.tipo) + '.' });
     $('tarjeta').classList.remove('tapado');
     pintarTabla(); porque({ r: 'ok' });
   };
@@ -516,7 +521,7 @@
   var relojC = null, resto = 30;
   function pintarReloj(txt) {
     $('c-seg').textContent = Math.ceil(resto); $('c-arco').style.strokeDashoffset = (238.8 * (1 - resto / 30)).toFixed(1);
-    $('c-estado').textContent = txt;
+    $('c-estado').textContent = tr(txt);
   }
   function pararReloj() { clearInterval(relojC); relojC = null; resto = 30; $('c-reloj').classList.remove('corre', 'fin', 'pausa'); pintarReloj('Toca para empezar'); }
   $('c-reloj').onclick = function () {
@@ -534,8 +539,8 @@
   };
   $('c-reiniciar').onclick = function () {
     var b = $('c-reiniciar');
-    if (b.dataset.seguro !== '1') { b.dataset.seguro = '1'; b.textContent = '¿Seguro?'; setTimeout(function () { b.dataset.seguro = ''; b.textContent = 'Puntos a 0'; }, 3000); return; }
-    b.dataset.seguro = ''; b.textContent = 'Puntos a 0';
+    if (b.dataset.seguro !== '1') { b.dataset.seguro = '1'; b.textContent = tr('¿Seguro?'); setTimeout(function () { b.dataset.seguro = ''; b.textContent = tr('Puntos a 0'); }, 3000); return; }
+    b.dataset.seguro = ''; b.textContent = tr('Puntos a 0');
     clase.equipos = clase.equipos.map(function () { return 0; }); pintarEquipos();
   };
 
@@ -582,7 +587,7 @@
   // ---------- Elegir elementos ----------
   var tpEl = TP.crear($('tp-el'), { hueco: false, onToca: function (z) { if (borrador[z]) delete borrador[z]; else borrador[z] = 1; pintarEl(); } });
   var borrador = {};
-  $('presets').innerHTML = PRESETS.map(function (p) { return '<button type="button" class="preset" data-p="' + p.id + '">' + p.n + '</button>'; }).join('') + '<button type="button" class="preset" data-p="ninguno">Ninguno</button>';
+  $('presets').innerHTML = PRESETS.map(function (p) { return '<button type="button" class="preset" data-p="' + p.id + '">' + p.n + '</button>'; }).join('') + '<button type="button" class="preset" data-p="ninguno">' + tr('Ninguno') + '</button>';
   $('presets').querySelectorAll('.preset').forEach(function (b) {
     b.onclick = function () { borrador = {}; if (b.dataset.p !== 'ninguno') PRESETS.filter(function (p) { return p.id === b.dataset.p; })[0].l().forEach(function (z) { borrador[z] = 1; }); pintarEl(); };
   });
@@ -602,7 +607,7 @@
       c.setAttribute('aria-pressed', String(!!borrador[z])); c.setAttribute('aria-label', E[z - 1].n);
     }
     var n = Object.keys(borrador).length;
-    $('el-total').innerHTML = n ? '<b>' + n + '</b> ' + (n === 1 ? 'elemento' : 'elementos') + ' pueden salir.' : '<b>Marca al menos uno.</b>';
+    $('el-total').innerHTML = tr(!n ? '<b>Marca al menos uno.</b>' : n === 1 ? 'Puede salir <b>1</b> elemento.' : 'Pueden salir <b>{n}</b> elementos.', { n: n });
     $('el-aplicar').disabled = !n;
     var l = Object.keys(borrador).map(Number).sort(function (a, b) { return a - b; }).join(',');
     $('presets').querySelectorAll('.preset').forEach(function (b) { var p = PRESETS.filter(function (x) { return x.id === b.dataset.p; })[0]; b.classList.toggle('on', !!p && p.l().sort(function (a, b) { return a - b; }).join(',') === l); });
@@ -624,21 +629,23 @@
     q.push('el=' + (pre ? pre.id : elegidos().map(function (z) { return E[z - 1].s; }).join(',')));
     if (!cfg.capas) q.push('capas=0');
     if (modo === 'reto' || modo === 'clase') q.push('modo=' + modo);
+    if (LANG !== 'es') q.push('lang=' + LANG);
     return u + '?' + q.join('&');
   }
   window.ENLACE_CLASE = enlaceClase;
   $('btn-ajustes').onclick = function () { $('aj-capas').checked = cfg.capas; $('aj-enlace').value = enlaceClase(); $('ajustes').showModal(); };
   $('aj-capas').onchange = function () { cfg.capas = $('aj-capas').checked; guardar(); $('aj-enlace').value = enlaceClase(); };
-  $('aj-copiar').onclick = function () { var v = $('aj-enlace').value; if (navigator.clipboard) navigator.clipboard.writeText(v); $('aj-copiar').textContent = '¡Copiado!'; setTimeout(function () { $('aj-copiar').textContent = 'Copiar'; }, 1800); };
+  $('aj-copiar').onclick = function () { var v = $('aj-enlace').value; if (navigator.clipboard) navigator.clipboard.writeText(v); $('aj-copiar').textContent = tr('¡Copiado!'); setTimeout(function () { $('aj-copiar').textContent = tr('Copiar'); }, 1800); };
   $('aj-borrar').onclick = function () {
-    if ($('aj-borrar').dataset.seguro !== '1') { $('aj-borrar').dataset.seguro = '1'; $('aj-borrar').textContent = 'Pulsa otra vez para borrarlo'; return; }
-    prog = { n: {}, p: {}, racha: 0, mejor: 0 }; guardar(); $('aj-borrar').dataset.seguro = ''; $('aj-borrar').textContent = 'Borrado'; pintarMini(); pintarRacha(); pintarTabla(); if (!ej || !ej.hecho) limpiarPorque();
+    if ($('aj-borrar').dataset.seguro !== '1') { $('aj-borrar').dataset.seguro = '1'; $('aj-borrar').textContent = tr('Pulsa otra vez para borrarlo'); return; }
+    prog = { n: {}, p: {}, racha: 0, mejor: 0 }; guardar(); $('aj-borrar').dataset.seguro = ''; $('aj-borrar').textContent = tr('Borrado'); pintarMini(); pintarRacha(); pintarTabla(); if (!ej || !ej.hecho) limpiarPorque();
   };
 
   // API para la hoja
   window.APP = { elegidos: elegidos, cfg: cfg, E: E };
 
   // ---------- Arranque ----------
+  if (LANG !== 'es') document.querySelector('header .marca').href = './?lang=' + LANG;
   pintarTipos(); pintarMini(); pintarRacha();
   var m0 = new URLSearchParams(location.search).get('modo');
   ponerModo(['reto', 'clase', 'hoja'].indexOf(m0) >= 0 ? m0 : 'practicar');
