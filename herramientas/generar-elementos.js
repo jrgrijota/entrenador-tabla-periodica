@@ -30,6 +30,8 @@ const ETI = {
 const USO = {
   F: 'pasta de dientes', Al: 'latas y papel de cocina', K: 'abonos; los plátanos son ricos en él',
   Co: 'baterías de iones de litio; un pigmento azul muy intenso', As: 'chips de móviles, unido al galio',
+  Cr: 'acero inoxidable y grifos brillantes',
+  I: 'desinfectar heridas; el tiroides lo necesita', Eu: 'luz roja de pantallas y marcas ocultas de los billetes',
   Zr: 'vainas de combustible nuclear; piedras que imitan al diamante', Xe: 'faros de coche de luz muy blanca',
 };
 function estado(e, z) {
