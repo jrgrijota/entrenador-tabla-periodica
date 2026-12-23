@@ -362,6 +362,23 @@ dialog.panel-el { width: 1220px; max-width: calc(100% - 32px); max-height: calc(
   .fam-b { font-size: 15px; padding: 5px 11px 5px 8px; }
 }
 @media (min-width: 761px) and (max-height: 720px) { .lado .racha { display: none; } }
+/* La pregunta no cabe al lado de la respuesta en pantallas medianas: va encima, a todo el ancho */
+@media (max-width: 1100px) and (min-width: 761px) {
+  .fila-preg { flex-wrap: wrap; gap: 10px; }
+  .enunciado { flex-basis: 100%; }
+}
+/* Móvil girado (apaisado y 560 px de alto o menos): la página se desplaza; la tarjeta arriba
+   y debajo la tabla, que mide casi todo el alto de la pantalla */
+@media (orientation: landscape) and (max-height: 560px) and (min-width: 761px) {
+  html, body { height: auto; min-height: 100%; }
+  body { overflow: auto; }
+  .cuerpo { height: auto; padding-bottom: 14px; }
+  .lado { overflow: visible; padding-bottom: 0; }
+  .centro { overflow: visible; }
+  .fila-preg { flex-wrap: wrap; gap: 10px; }
+  .enunciado { flex-basis: 100%; font-size: 28px; }
+  .marco-tabla { flex: none; height: calc(100vh - 60px); }
+}
 
 /* ---------- Móvil ---------- */
 @media (max-width: 760px) {
