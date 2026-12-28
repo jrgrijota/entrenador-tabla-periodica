@@ -466,5 +466,6 @@ window.I18N_EU = {
 "fabricar elementos más pesados": "elementu astunagoak fabrikatzea",
 "detectar petróleo y metales en el subsuelo": "lurpeko petrolioa eta metalak detektatzea",
 "solo en laboratorio": "laborategian soilik",
-"solo en laboratorio: se han hecho unos pocos átomos": "laborategian soilik: atomo gutxi batzuk baino ez dira egin"
+"solo en laboratorio: se han hecho unos pocos átomos": "laborategian soilik: atomo gutxi batzuk baino ez dira egin",
+  "Más simulaciones en simulaciencia.es": "Simulazio gehiago simulaciencia.es webgunean"
 };

@@ -466,5 +466,6 @@ window.I18N_CA = {
 "fabricar elementos más pesados": "fabricar elements més pesants",
 "detectar petróleo y metales en el subsuelo": "detectar petroli i metalls al subsol",
 "solo en laboratorio": "només al laboratori",
-"solo en laboratorio: se han hecho unos pocos átomos": "només al laboratori: se n'han fet uns pocs àtoms"
+"solo en laboratorio: se han hecho unos pocos átomos": "només al laboratori: se n'han fet uns pocs àtoms",
+  "Más simulaciones en simulaciencia.es": "Més simulacions a simulaciencia.es"
 };
