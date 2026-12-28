@@ -466,5 +466,6 @@ window.I18N_EN = {
 "fabricar elementos más pesados": "making heavier elements",
 "detectar petróleo y metales en el subsuelo": "detecting oil and metals underground",
 "solo en laboratorio": "the laboratory only",
-"solo en laboratorio: se han hecho unos pocos átomos": "the laboratory only: just a few atoms have been made"
+"solo en laboratorio: se han hecho unos pocos átomos": "the laboratory only: just a few atoms have been made",
+  "Más simulaciones en simulaciencia.es": "More simulations at simulaciencia.es"
 };
